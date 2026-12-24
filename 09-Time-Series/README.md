@@ -43,11 +43,10 @@ Time-series forecasting respects temporal order: we never shuffle observations r
 
 ```mermaid
 flowchart LR
-    A["PJME_hourly.csv"] --> B["Sort, Deduplicate & Resample Daily Mean"]
-    B --> C["ADF Stationarity Test + STL Decomposition"]
-    C --> D["Chronological Split (Final 90 Days Test)"]
-    D --> E["ARIMA(2,1,2) | SARIMA(1,1,1)(1,1,1,7) | Prophet"]
-    E --> F["Evaluate RMSE, MAE, MAPE + Forecast Plot"]
+    A["Hourly Load Series"] --> B["Daily Resampling & Stationarity"]
+    B --> C["Chronological Split"]
+    C --> D["ARIMA, SARIMA & Prophet"]
+    D --> E["RMSE, MAE & MAPE"]
 ```
 
 ---

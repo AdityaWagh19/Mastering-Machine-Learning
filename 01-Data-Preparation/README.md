@@ -52,13 +52,13 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
 ## 3. Pipeline Architecture
 
 ```mermaid
-flowchart TD
-    A["Raw CSV (119,390 x 32)"] --> B["EDA & Integrity Audit"]
-    B --> C["Deduplicate, Remove 0-Guest Rows & Drop reservation_status* Leakage"]
-    C --> D["Stratified 80/20 Train-Test Split"]
-    D --> E["Train-Only Top-15 Country Vocab + Domain Feature Engineering"]
-    E --> F["Baseline | Class-Weighted | SMOTE (in Pipeline) | Undersampling"]
-    F --> G["Evaluate PR-AUC, ROC-AUC, F1, Balanced Accuracy"]
+flowchart LR
+    A["Raw Dataset"] --> B["Exploratory Audit"]
+    B --> C["Leakage Removal"]
+    C --> D["Stratified Split"]
+    D --> E["Train-Fit Transforms"]
+    E --> F["Resampling Comparison"]
+    F --> G["PR-AUC Evaluation"]
 ```
 
 ---

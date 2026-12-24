@@ -40,12 +40,10 @@ For an implication $X \Rightarrow Y$ (where $X \cap Y = \emptyset$):
 
 ```mermaid
 flowchart LR
-    A["online_retail_II.csv"] --> B["Clean Cancellations, Negatives & Postage"]
-    B --> C["Pivot Invoice x Product Boolean Matrix"]
-    C --> D1["Apriori (Timing + Itemsets)"]
-    C --> D2["FP-Growth (Timing + Itemsets)"]
-    D1 --> E["Association Rules (Lift >= 1.5, Support vs Confidence)"]
-    D2 --> E
+    A["Transaction Logs"] --> B["Invoice Filtering"]
+    B --> C["Binary Incidence Matrix"]
+    C --> D["Apriori vs. FP-Growth"]
+    D --> E["Support, Confidence & Lift"]
 ```
 
 ---

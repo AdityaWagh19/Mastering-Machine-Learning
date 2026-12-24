@@ -48,11 +48,10 @@ End-to-end bagging and boosting benchmark on **Lending Club Loan Data** (80,000-
 
 ```mermaid
 flowchart LR
-    A["accepted_2007_to_2018Q4.csv.gz"] --> B["Stratified 80k Sample (Origination Features)"]
-    B --> C["80/20 Train-Test Split"]
-    C --> D["Parse term/emp_length + Median Imputer + OrdinalEncoder"]
-    D --> E["Random Forest | AdaBoost | GBM | XGBoost"]
-    E --> F["PR Curves, PR-AUC, ROC-AUC, Feature Importances"]
+    A["Loan Records"] --> B["Stratified Sampling & Split"]
+    B --> C["Imputation & Encoding"]
+    C --> D["Bagging vs. Boosting"]
+    D --> E["PR-AUC & Feature Attribution"]
 ```
 
 ---

@@ -60,11 +60,11 @@ End-to-end linear, polynomial, and regularized regression benchmark on **New Yor
 
 ```mermaid
 flowchart LR
-    A["AB_NYC_2019.csv"] --> B["Filter Price (1..1000) + log1p(price)"]
-    B --> C["80/20 Train-Test Split"]
-    C --> D["Haversine Distance + StandardScaler + Poly(d=2) + OneHotEncoder"]
-    D --> E["OLS | Poly | RidgeCV | LassoCV | ElasticNetCV"]
-    E --> F["Evaluate Log & USD RMSE/MAE, R2 + Residual Plot"]
+    A["Raw Listings"] --> B["Log-Target Transform"]
+    B --> C["Holdout Split"]
+    C --> D["Polynomial & Spatial Features"]
+    D --> E["Regularized Estimators"]
+    E --> F["RMSE & Residual Analysis"]
 ```
 
 ---

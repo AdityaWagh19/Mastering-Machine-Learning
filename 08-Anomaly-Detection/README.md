@@ -40,12 +40,10 @@ End-to-end unsupervised anomaly detection comparing **Isolation Forest** and **O
 
 ```mermaid
 flowchart LR
-    A["train_FD001.txt"] --> B["Compute Remaining Useful Life (RUL)"]
-    B --> C["Fit StandardScaler on Healthy Cycles (RUL > 100)"]
-    C --> D1["Isolation Forest"]
-    C --> D2["One-Class SVM (RBF)"]
-    D1 --> E["PR-AUC & ROC-AUC vs RUL <= 30 + Engine Trajectory Plot"]
-    D2 --> E
+    A["Sensor Telemetry"] --> B["Healthy Baseline Split"]
+    B --> C["Standardization"]
+    C --> D["Unsupervised Detectors"]
+    D --> E["PR-AUC & Degradation Trajectory"]
 ```
 
 ---

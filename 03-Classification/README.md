@@ -52,11 +52,10 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 
 ```mermaid
 flowchart LR
-    A["HR Attrition CSV"] --> B["Drop Constant/ID Cols"]
-    B --> C["Stratified 80/20 Split"]
-    C --> D["StandardScaler + OneHotEncoder"]
-    D --> E["LogReg | KNN | Gaussian NB | SVM (RBF) | Decision Tree"]
-    E --> F["ROC Curves, PR-AUC, F1, Balanced Acc & Confusion Matrix"]
+    A["HR Dataset"] --> B["Stratified Split"]
+    B --> C["Standardization & Encoding"]
+    C --> D["Parametric & Kernel Classifiers"]
+    D --> E["ROC, PR-AUC & Confusion Matrix"]
 ```
 
 ---

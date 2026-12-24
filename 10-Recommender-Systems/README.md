@@ -36,12 +36,9 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 
 ```mermaid
 flowchart LR
-    A["anime.csv + rating.csv"] --> B["Filter Explicit Ratings (>0) & Active Users/Items"]
-    B --> C["80/20 Train-Test Split"]
-    C --> D1["TF-IDF Content Similarity"]
-    C --> D2["Mean-Centered Sparse Matrix -> Truncated SVD (k=40)"]
-    D1 --> E["Top-K Content Recs + Rating RMSE / MAE vs User-Mean Baseline"]
-    D2 --> E
+    A["Metadata & Ratings"] --> B["Holdout Split"]
+    B --> C["TF-IDF Content & Truncated SVD"]
+    C --> D["RMSE, MAE & Top-K Ranking"]
 ```
 
 ---

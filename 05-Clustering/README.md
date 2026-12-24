@@ -52,10 +52,10 @@ Because clustering is unsupervised, **feature standardization** ($\mu=0, \sigma=
 
 ```mermaid
 flowchart LR
-    A["dataset.csv"] --> B["Deduplicate track_id & Select 9 Audio Features"]
-    B --> C["StandardScaler (Fit on Train)"]
-    C --> D["K-Means | Ward | DBSCAN | GMM"]
-    D --> E["Silhouette, Davies-Bouldin, Calinski-Harabasz + 2D PCA"]
+    A["Audio Descriptors"] --> B["Standardization"]
+    B --> C["Centroid, Density & Mixture Models"]
+    C --> D["Internal Validity Indices"]
+    D --> E["2D PCA Projection"]
 ```
 
 ---

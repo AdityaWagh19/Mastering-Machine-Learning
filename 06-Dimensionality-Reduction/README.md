@@ -43,13 +43,9 @@ High-dimensional datasets suffer from the **curse of dimensionality**: correlate
 
 ```mermaid
 flowchart LR
-    A["561-D Sensor Signals"] --> B["StandardScaler (Fit on Train)"]
-    B --> C1["PCA (95% Var & 2D)"]
-    B --> C2["LDA (5-D & 2D)"]
-    B --> C3["PCA(50) -> t-SNE (2D)"]
-    C1 --> D["Downstream Logistic Regression Accuracy + 2D Silhouette"]
-    C2 --> D
-    C3 --> D
+    A["561-D Sensor Matrix"] --> B["Standardization"]
+    B --> C["Linear & Manifold Projections"]
+    C --> D["Downstream Accuracy & Silhouette"]
 ```
 
 ---
