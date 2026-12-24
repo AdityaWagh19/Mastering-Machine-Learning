@@ -72,6 +72,22 @@ flowchart LR
 
 ---
 
-## 4. Setup & Execution
+## 4. Inputs & Outputs
+
+| Submodel / Method | Input Type | Features / Data Used | Output Type | What Is Produced |
+| :--- | :--- | :--- | :--- | :--- |
+| **Linear Regression (OLS)** | Independent numeric & One-Hot categoricals | Latitude, longitude, Haversine distance, borough, room type, min nights, reviews, availability | Continuous scalar (`log1p(price)`) | Linear baseline price prediction converted back to USD |
+| **Polynomial Regression (Deg 2)** | Degree-2 expanded numeric features + One-Hot categoricals | Original features + squared & pairwise interaction terms | Continuous scalar (`log1p(price)`) | Nonlinear price curve (prone to collinearity variance) |
+| **Ridge Regression ($L_2$)** | Degree-2 standardized features + One-Hot categoricals | Same expanded features with $L_2$ penalty ($\alpha$ tuned via CV) | Continuous scalar (`log1p(price)`) | Stabilized price predictions with shrunk correlated weights |
+| **Lasso Regression ($L_1$)** | Degree-2 standardized features + One-Hot categoricals | Same expanded features with $L_1$ penalty ($\alpha$ tuned via CV) | Continuous scalar (`log1p(price)`) | Sparse model zeroing out weak polynomial interactions |
+| **Elastic Net ($L_1 + L_2$)** | Degree-2 standardized features + One-Hot categoricals | Same expanded features with combined $L_1/L_2$ (`l1_ratio` via CV) | Continuous scalar (`log1p(price)`) | Balanced sparse + stable price prediction (`best_regression_pipeline.joblib`) |
+
+**Key Design Choices:**
+- **Haversine Distance vs. Euclidean / Manhattan Coordinate Distance:** Raw `(latitude, longitude)` degrees are not uniform in kilometers (1° longitude shrinks as latitude moves away from the equator), and Euclidean/Manhattan on raw coordinates ignores Earth's curvature. Haversine computes true great-circle distance (km) from Midtown Manhattan. *(Manhattan distance can approximate NYC street grids locally, but Haversine is exact across boroughs).*
+- **`log1p(price)` vs. Raw `price`:** Compresses heavy right skew in nightly rates so luxury outliers do not dominate squared-error loss.
+
+---
+
+## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.

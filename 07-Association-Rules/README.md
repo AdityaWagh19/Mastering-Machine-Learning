@@ -51,6 +51,19 @@ flowchart LR
 
 ---
 
-## 4. Setup & Execution
+## 4. Inputs & Outputs
+
+| Submodel / Algorithm | Input Type | Features / Data Used | Output Type | What Is Produced |
+| :--- | :--- | :--- | :--- | :--- |
+| **Apriori** | Boolean `Invoice × Product` incidence matrix | Top 200 UK retail products across cleaned non-cancelled invoices | Frequent itemsets (`min_support=0.02`) | Level-wise frequent itemsets + baseline runtime (seconds) |
+| **FP-Growth** | Boolean `Invoice × Product` incidence matrix | Same binary basket matrix compressed into an FP-Tree | Frequent itemsets + `If X -> Then Y` rules | Identical itemsets (faster) + rules filtered by `lift >= 1.5` |
+
+**Key Design Choices:**
+- **Lift vs. Confidence Alone:** High-frequency items (e.g., popular bags) inflate Confidence even when items are bought independently; Lift divides by $P(Y)$ to isolate true co-occurrence.
+- **Top-200 UK Products & Removing `POST`/`DOT`:** Eliminates shipping fees and long-tail noise so rules reflect genuine product bundling.
+
+---
+
+## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.

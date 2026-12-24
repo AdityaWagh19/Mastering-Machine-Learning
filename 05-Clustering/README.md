@@ -63,6 +63,21 @@ flowchart LR
 
 ---
 
-## 4. Setup & Execution
+## 4. Inputs & Outputs
+
+| Submodel / Algorithm | Input Type | Features / Data Used | Output Type | What Is Produced |
+| :--- | :--- | :--- | :--- | :--- |
+| **K-Means (`k=6`)** | Standardized 9-D continuous audio vectors | `danceability`, `energy`, `loudness`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`, `tempo` | Hard cluster ID (`0..5`) | Convex centroid-based track segments + inertia |
+| **Hierarchical (Ward, `k=6`)** | Standardized 9-D continuous audio vectors | Same 9 audio descriptors merged by minimum variance increase | Hard cluster ID (`0..5`) | Bottom-up variance-minimizing track clusters |
+| **DBSCAN (`eps=1.6`)** | Standardized 9-D continuous audio vectors | Same 9 audio descriptors grouped by $\varepsilon$-neighborhood density | Cluster IDs + `-1` (noise) | Arbitrary-shape dense clusters + isolated outlier tracks |
+| **GMM (`k=6`, full cov)** | Standardized 9-D continuous audio vectors | Same 9 audio descriptors modeled as 6 multivariate Gaussians | Hard argmax ID + soft probabilities | Elliptical overlapping track clusters |
+
+**Key Design Choices:**
+- **Euclidean Distance on Standardized Features vs. Raw Features / Cosine:** Standardizing ensures `tempo` (~120) does not overpower `[0, 1]` features (`danceability`, `valence`).
+- **12,000-Track Sample:** Keeps $O(n^2)$ Ward Hierarchical clustering fast and memory-safe in Colab/local notebooks.
+
+---
+
+## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.

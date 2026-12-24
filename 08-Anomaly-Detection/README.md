@@ -51,6 +51,19 @@ flowchart LR
 
 ---
 
-## 4. Setup & Execution
+## 4. Inputs & Outputs
+
+| Submodel / Detector | Input Type | Features / Data Used | Output Type | What Is Produced |
+| :--- | :--- | :--- | :--- | :--- |
+| **Isolation Forest** | Standardized active sensor telemetry (trained on `RUL > 100` only) | Non-constant turbofan sensors (`s2..s21`) across healthy cycles | Continuous anomaly score (path-length) | Early degradation warning score + PR-AUC / ROC-AUC vs `RUL <= 30` |
+| **One-Class SVM (RBF)** | Standardized active sensor telemetry (trained on `RUL > 100` only) | Same healthy baseline sensors mapped into RBF kernel space | Continuous anomaly score (margin distance) | Nonlinear normal-envelope score + PR-AUC / ROC-AUC vs `RUL <= 30` |
+
+**Key Design Choices:**
+- **Healthy-Only Training (`RUL > 100`) vs. Supervised Classification:** Simulates real predictive maintenance where failure labels are unavailable at training time; detectors learn healthy operation only.
+- **Dropping Zero-Variance Sensors:** Constant sensors carry zero information and cause division-by-zero or redundant splits.
+
+---
+
+## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.

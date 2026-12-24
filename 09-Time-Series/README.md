@@ -54,6 +54,20 @@ flowchart LR
 
 ---
 
-## 4. Setup & Execution
+## 4. Inputs & Outputs
+
+| Submodel / Forecaster | Input Type | Features / Data Used | Output Type | What Is Produced |
+| :--- | :--- | :--- | :--- | :--- |
+| **ARIMA`(2,1,2)`** | Chronological univariate daily series | Historical daily mean `PJME_MW` (no seasonal terms) | 90-day future MW sequence | Short-memory trend forecast + RMSE, MAE, MAPE |
+| **SARIMA`(1,1,1)(1,1,1,7)`** | Chronological univariate daily series | Historical `PJME_MW` + 7-day seasonal lag/diff terms | 90-day future MW sequence | Weekly-seasonal load forecast capturing weekday/weekend dips |
+| **Prophet** | `(ds, y)` dataframe (timestamp + daily MW) | Piecewise-linear trend + weekly & yearly Fourier seasonality | 90-day future MW (`yhat`) | Multi-seasonal load forecast capturing both weekly & annual peaks |
+
+**Key Design Choices:**
+- **Chronological Split vs. Random Split:** Random shuffling leaks future load into training; holding out the final 90 days evaluates true forward forecasting.
+- **Daily Mean Resampling:** Reduces 4+ years of hourly noise to ~1,600 daily points so ARIMA/SARIMA converge cleanly in seconds.
+
+---
+
+## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
