@@ -8,9 +8,9 @@ End-to-end unsupervised anomaly detection comparing **Isolation Forest** and **O
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`behrad3d/nasa-cmaps`](https://www.kaggle.com/datasets/behrad3d/nasa-cmaps) |
+| **Source** | Kaggle — [`behrad3d/nasa-cmaps`](https://www.kaggle.com/datasets/behrad3d/nasa-cmaps) |
 | **Subset** | `train_FD001.txt` (100 engines run-to-failure, 21 sensors + 3 operational settings) |
-| **Protocol** | Unsupervised training strictly on healthy early-life cycles (`RUL > 100`, units 1â€“70); evaluated on full trajectories of units 71â€“100 against `RUL <= 30` |
+| **Protocol** | Unsupervised training strictly on healthy early-life cycles (`RUL > 100`, units 1–70); evaluated on full trajectories of units 71–100 against `RUL <= 30` |
 
 ---
 

@@ -8,8 +8,8 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`pavansubhasht/ibm-hr-analytics-attrition-dataset`](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) |
-| **Dimensions** | 1,470 rows Ã— 35 columns |
+| **Source** | Kaggle — [`pavansubhasht/ibm-hr-analytics-attrition-dataset`](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) |
+| **Dimensions** | 1,470 rows × 35 columns |
 | **Target** | `Attrition` (`Yes` = 1, `No` = 0; ~16.1% positive class) |
 
 ---

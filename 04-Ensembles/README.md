@@ -8,7 +8,7 @@ End-to-end bagging and boosting benchmark on **Lending Club Loan Data** (80,000-
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`wordsforthewise/lending-club`](https://www.kaggle.com/datasets/wordsforthewise/lending-club) |
+| **Source** | Kaggle — [`wordsforthewise/lending-club`](https://www.kaggle.com/datasets/wordsforthewise/lending-club) |
 | **Target** | `loan_status` (`Charged Off` = 1, `Fully Paid` = 0) |
 | **Features** | Origination-time borrower & credit attributes (`loan_amnt`, `int_rate`, `dti`, `fico_range_low`, `revol_util`, `grade`, `purpose`) |
 

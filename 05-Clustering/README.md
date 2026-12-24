@@ -8,7 +8,7 @@ End-to-end unsupervised clustering comparison on the **Spotify Tracks Dataset** 
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`maharshipandya/spotify-tracks-dataset`](https://www.kaggle.com/datasets/maharshipandya/spotify-tracks-dataset) |
+| **Source** | Kaggle — [`maharshipandya/spotify-tracks-dataset`](https://www.kaggle.com/datasets/maharshipandya/spotify-tracks-dataset) |
 | **Features** | 9 continuous audio descriptors (`danceability`, `energy`, `loudness`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`, `tempo`) |
 
 ---

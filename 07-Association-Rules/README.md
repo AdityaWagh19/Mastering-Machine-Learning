@@ -8,8 +8,8 @@ End-to-end frequent itemset mining and association rule discovery comparing **Ap
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`mashlyn/online-retail-ii-uci`](https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci) |
-| **Scale** | ~1,067,371 transaction lines (2009â€“2011 UK online retail) |
+| **Source** | Kaggle — [`mashlyn/online-retail-ii-uci`](https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci) |
+| **Scale** | ~1,067,371 transaction lines (2009–2011 UK online retail) |
 | **Cleaning** | Removes credit cancellations (`C` prefix), non-positive `Quantity`/`Price`, and non-product fees (`POST`, `DOT`, `M`) |
 
 ---

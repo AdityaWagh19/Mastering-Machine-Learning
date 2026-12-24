@@ -8,8 +8,8 @@ End-to-end linear, polynomial, and regularized regression benchmark on **New Yor
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`dgomonov/new-york-city-airbnb-open-data`](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data) |
-| **Dimensions** | 48,895 rows Ã— 16 columns (`AB_NYC_2019.csv`) |
+| **Source** | Kaggle — [`dgomonov/new-york-city-airbnb-open-data`](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data) |
+| **Dimensions** | 48,895 rows × 16 columns (`AB_NYC_2019.csv`) |
 | **Target** | `log1p(price)` (stabilizes heavy right skew in nightly USD rates) |
 | **Engineered Features** | Haversine distance to Midtown Manhattan, `reviews_per_month` zero-imputation |
 
@@ -20,7 +20,7 @@ End-to-end linear, polynomial, and regularized regression benchmark on **New Yor
 ### 2.1 Target Transformation & Variance Stabilization
 Nightly rental prices exhibit strong positive skewness and heteroscedasticity (error variance grows with price). Modeling $y' = \ln(1 + y)$ compresses the right tail, makes errors multiplicative in USD space, and aligns residuals closer to Gaussian assumptions.
 
-### 2.2 Ordinary Least Squares (OLS) & Biasâ€“Variance Trade-off
+### 2.2 Ordinary Least Squares (OLS) & Bias–Variance Trade-off
 OLS estimates $\hat{\beta}$ by minimizing the residual sum of squares:
 $$\min_{\beta} \|y - X\beta\|_2^2 \implies \hat{\beta}_{\text{OLS}} = (X^T X)^{-1} X^T y$$
 When features are expanded via **degree-$d$ Polynomial Features** $\phi_d(x)$ to capture nonlinear spatial/availability interactions, $X^T X$ becomes nearly singular (multicollinearity), causing $\text{Var}(\hat{\beta}_{\text{OLS}}) = \sigma^2 (X^T X)^{-1}$ to explode.

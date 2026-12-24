@@ -8,9 +8,9 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`CooperUnion/anime-recommendations-database`](https://www.kaggle.com/datasets/CooperUnion/anime-recommendations-database) |
+| **Source** | Kaggle — [`CooperUnion/anime-recommendations-database`](https://www.kaggle.com/datasets/CooperUnion/anime-recommendations-database) |
 | **Files** | `anime.csv` (12,294 titles) + `rating.csv` (7.8M user-anime ratings; `-1` = watched without explicit rating) |
-| **Evaluation** | Held-out explicit ratings (1â€“10) evaluated via **RMSE** and **MAE** against a user-mean baseline |
+| **Evaluation** | Held-out explicit ratings (1–10) evaluated via **RMSE** and **MAE** against a user-mean baseline |
 
 ---
 
@@ -19,7 +19,7 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 - **Content-Based Filtering (TF-IDF + Cosine Similarity):** Represents item metadata (genres, format) as sparse TF-IDF vectors $v_i$ and ranks items by normalized inner product:
   $$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$
   Solves the **new-item cold-start** problem without requiring user interaction history, but cannot capture cross-genre serendipity.
-- **Matrix Factorization (Truncated SVD):** Models the sparse userâ€“item interaction matrix $R \in \mathbb{R}^{|U| \times |I|}$ in a $k$-dimensional latent preference space. Mean-centering each user's ratings ($r_{ui} - \mu_u$) removes individual rating-scale bias before computing the rank-$k$ decomposition:
+- **Matrix Factorization (Truncated SVD):** Models the sparse user–item interaction matrix $R \in \mathbb{R}^{|U| \times |I|}$ in a $k$-dimensional latent preference space. Mean-centering each user's ratings ($r_{ui} - \mu_u$) removes individual rating-scale bias before computing the rank-$k$ decomposition:
   $$\tilde{R} \approx U_k \Sigma_k V_k^T, \quad \hat{r}_{ui} = \mu_u + u_u^T \Sigma_k v_i$$
 
 ---

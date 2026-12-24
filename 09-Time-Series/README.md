@@ -1,6 +1,6 @@
 # 09-Time-Series: US Power Grid Load Forecasting
 
-End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophet** on **Hourly Energy Consumption (PJM Interconnection â€” PJME)**.
+End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophet** on **Hourly Energy Consumption (PJM Interconnection — PJME)**.
 
 ---
 
@@ -8,9 +8,9 @@ End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophe
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`robikscube/hourly-energy-consumption`](https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption) |
+| **Source** | Kaggle — [`robikscube/hourly-energy-consumption`](https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption) |
 | **Series** | `PJME_hourly.csv` (resampled to daily mean MW) |
-| **Split** | Chronological holdout (final 90 days as test horizonâ€”no random shuffling) |
+| **Split** | Chronological holdout (final 90 days as test horizon—no random shuffling) |
 
 ---
 

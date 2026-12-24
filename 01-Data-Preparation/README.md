@@ -8,8 +8,8 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
-| **Dimensions** | 119,390 rows Ã— 32 columns (`hotel_bookings.csv`) |
+| **Source** | Kaggle — [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
+| **Dimensions** | 119,390 rows × 32 columns (`hotel_bookings.csv`) |
 | **Target** | `is_canceled` (`1` = canceled ~37.0%, `0` = not canceled ~63.0%) |
 | **Key Challenges** | Informative missingness (`agent`, `company`), impossible zero-guest records, extreme `adr` outliers, post-outcome target leakage (`reservation_status`), high-cardinality `country` |
 
@@ -24,7 +24,7 @@ Missing values arise from three distinct statistical mechanisms:
 - **MNAR / Informative Missingness:** The missingness indicator $M$ itself carries predictive signal about the target. In hotel reservation systems, `NULL` in `agent` or `company` denotes a direct booking rather than a travel-agency or corporate reservation. Materializing binary flags (`has_agent`, `has_company`) *prior* to imputation preserves this structural signal.
 
 ### 2.2 Target Leakage & Splitting Order
-**Target leakage** occurs when features unavailable at inference timeâ€”or statistics computed across the full datasetâ€”enter training.
+**Target leakage** occurs when features unavailable at inference time—or statistics computed across the full dataset—enter training.
 - **Feature Leakage:** `reservation_status` (`Canceled`, `Check-Out`, `No-Show`) and `reservation_status_date` are recorded *after* the outcome occurs; including them yields near-perfect offline scores that fail completely in production.
 - **Preprocessing Leakage:** Fitting scalers, imputers, rare-category vocabularies, or resamplers *before* `train_test_split` leaks test-set moments and synthetic neighbors into training folds. All transformers must fit strictly on $\mathcal{D}_{\text{train}}$.
 

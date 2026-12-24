@@ -1,6 +1,6 @@
 # 06-Dimensionality-Reduction: Smartphone Motion Embeddings
 
-End-to-end linear, supervised, and manifold dimensionality reduction on **Human Activity Recognition with Smartphones (UCI HAR)** (`10,299` samples Ã— `561` features across 6 activities).
+End-to-end linear, supervised, and manifold dimensionality reduction on **Human Activity Recognition with Smartphones (UCI HAR)** (`10,299` samples × `561` features across 6 activities).
 
 ---
 
@@ -8,8 +8,8 @@ End-to-end linear, supervised, and manifold dimensionality reduction on **Human 
 
 | Property | Detail |
 | :--- | :--- |
-| **Source** | Kaggle â€” [`uciml/human-activity-recognition-with-smartphones`](https://www.kaggle.com/datasets/uciml/human-activity-recognition-with-smartphones) |
-| **Dimensions** | `train.csv` (7,352 Ã— 563), `test.csv` (2,947 Ã— 563) |
+| **Source** | Kaggle — [`uciml/human-activity-recognition-with-smartphones`](https://www.kaggle.com/datasets/uciml/human-activity-recognition-with-smartphones) |
+| **Dimensions** | `train.csv` (7,352 × 563), `test.csv` (2,947 × 563) |
 | **Classes (6)** | `WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS`, `SITTING`, `STANDING`, `LAYING` |
 
 ---
