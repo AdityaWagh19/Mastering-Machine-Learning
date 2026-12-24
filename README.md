@@ -1,4 +1,12 @@
+<p align="center">
+  <img src="./readme.jpg" alt="Mastering Machine Learning" width="100%" />
+</p>
+
 # Mastering-Machine-Learning
+
+In this repo, I'm working my way through core machine learning concepts by building end-to-end projects on real-world datasets instead of sticking to toy benchmarks. Each folder is self-contained with its own notebook, theory notes, and evaluation plots so I can actually understand how and why each technique works in practice.
+
+IT'S A GREAT LOCK-IN SEASON.
 
 ## Repository Structure
 
