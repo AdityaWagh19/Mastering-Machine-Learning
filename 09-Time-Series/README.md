@@ -16,26 +16,26 @@ End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophe
 
 ## 2. Theoretical Foundations
 
-Unlike tabular data, time-series observations are **ordered and autocorrelated**—today's electricity demand depends on yesterday's demand, the day of the week, and the season. Random train/test splits would leak future values into the past, so we always use a **chronological split**.
+Time-series forecasting respects temporal order: we never shuffle observations randomly, and we test **stationarity** (ADF test) and **trend/seasonal structure** (STL decomposition) before modeling.
 
-### 2.1 Stationarity & STL Decomposition
-A series is **stationary** if its mean, variance, and autocorrelation do not drift over time. We check this with the **Augmented Dickey–Fuller (ADF)** test and inspect **STL Decomposition**, which splits the series into:
-$$\text{Data} = \text{Trend} + \text{Seasonality} + \text{Remainder}$$
+### 2.1 ARIMA$(p, d, q)$
+- **How it works:** Applies $d$ differencing steps to stabilize the mean, then predicts future values from $p$ past lags (AR) and $q$ past forecast errors (MA).
+- **Advantages:** Solid statistical foundation, confidence intervals, fast on univariate series with short horizons.
+- **Disadvantages:** Cannot model repeating seasonal cycles on its own; long-horizon forecasts quickly revert to a flat trend.
+- **When to use:** Short-term forecasting on non-seasonal or deseasonalized series.
 
-### 2.2 ARIMA$(p, d, q)$
-ARIMA models a series after taking $d$ differences ($y_t - y_{t-1}$) to remove trend:
-- **AR ($p$):** Uses the past $p$ values to predict the current value.
-- **I ($d$):** Number of differencing steps needed for stationarity.
-- **MA ($q$):** Uses the past $q$ forecast errors (shocks) to correct the current prediction.
-Because standard ARIMA has no seasonal memory, it tends to flatten out over multi-week horizons.
+### 2.2 SARIMA$(p, d, q)(P, D, Q)_s$
+- **How it works:** Extends ARIMA with seasonal differencing, AR, and MA terms at period $s = 7$ days so the model explicitly captures weekday vs. weekend demand drops.
+- **Advantages:** Captures both short-term autocorrelation and repeating weekly cycles accurately.
+- **Disadvantages:** Slow parameter search when $(p,d,q)(P,D,Q)$ grow; struggles with *multiple* overlapping seasonalities (e.g., weekly + yearly simultaneously).
+- **When to use:** Univariate series with a single dominant seasonal period.
 
-### 2.3 SARIMA$(p, d, q)(P, D, Q)_s$
-**Seasonal ARIMA** adds seasonal AR, differencing, and MA terms at period $s = 7$ days, allowing the model to explicitly remember that weekends have lower commercial power demand than weekdays.
-
-### 2.4 Prophet (Additive Decomposition)
-**Prophet** treats forecasting as a curve-fitting problem using a Generalized Additive Model:
-$$y(t) = g(t) + s(t) + h(t) + \varepsilon_t$$
-where $g(t)$ models piecewise-linear growth, $s(t)$ uses smooth Fourier sine/cosine terms to capture **multiple seasonalities at once** (weekly + yearly summer/winter peaks), and $h(t)$ accounts for holidays.
+### 2.3 Prophet (Generalized Additive Model)
+- **How it works:** Decomposes the series into trend, Fourier seasonality, and holiday effects:
+  $$y(t) = g(t) + s(t) + h(t) + \varepsilon_t$$
+- **Advantages:** Handles **multiple overlapping seasonalities** (weekly + yearly) out of the box, tolerates missing dates/outliers, and requires minimal statistical tuning.
+- **Disadvantages:** Less accurate than SARIMA on very short-term lag dynamics (tomorrow vs. today); assumes additive/multiplicative smoothness.
+- **When to use:** Business/utility forecasting over weeks or months with strong calendar and multi-seasonal patterns.
 
 ---
 

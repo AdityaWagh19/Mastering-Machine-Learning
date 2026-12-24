@@ -15,27 +15,36 @@ End-to-end unsupervised clustering comparison on the **Spotify Tracks Dataset** 
 
 ## 2. Theoretical Foundations
 
-In **unsupervised clustering**, there are no ground-truth labels—the goal is to discover natural groupings where tracks inside a cluster are similar and tracks in different clusters are distinct. Because clustering algorithms rely on geometry and density, **standardizing all features** ($\mu=0, \sigma=1$) is essential so `tempo` (60–200) does not overpower `danceability` (0–1).
+Because clustering is unsupervised, **feature standardization** ($\mu=0, \sigma=1$) is required before distance computation so wide-range features (`tempo`) do not dominate bounded ones (`danceability`).
 
-### 2.1 K-Means (Centroid Partitioning)
-K-Means partitions data into $K$ clusters by minimizing within-cluster variance (inertia):
-$$J = \sum_{k=1}^K \sum_{x_i \in C_k} \|x_i - \mu_k\|_2^2$$
-It alternates between assigning each track to its nearest centroid and recomputing centroids. K-Means is fast and scalable, but requires choosing $K$ upfront and assumes roughly spherical, equal-sized clusters.
+### 2.1 K-Means
+- **How it works:** Minimizes within-cluster sum of squares $J = \sum_{k=1}^K \sum_{x_i \in C_k} \|x_i - \mu_k\|_2^2$ by alternating between assigning points to the nearest centroid and updating centroids.
+- **Advantages:** Fast ($O(nKt)$), scalable to large datasets, simple to interpret via cluster centroids.
+- **Disadvantages:** Requires choosing $K$ upfront; assumes spherical, equal-variance clusters; sensitive to outliers and initialization (mitigated by `k-means++`).
+- **When to use:** Large datasets with roughly compact, convex segments.
 
 ### 2.2 Hierarchical Clustering (Ward Linkage)
-Agglomerative clustering starts with every point as its own cluster and iteratively merges the two closest clusters, forming a tree (dendrogram). **Ward linkage** merges the pair $(A, B)$ that causes the smallest increase in total within-cluster variance. Unlike K-Means, it reveals multi-scale structure, though its $O(n^2)$ memory cost makes it slower on large datasets.
+- **How it works:** Starts with each point as a singleton cluster and greedily merges the pair $(A, B)$ that causes the smallest increase in total within-cluster variance.
+- **Advantages:** Produces a full dendrogram (no need to commit to $K$ before inspecting structure); deterministic.
+- **Disadvantages:** $O(n^2)$ memory and $O(n^2 \log n)$ time make it impractical above ~20k rows; greedy merges cannot be undone.
+- **When to use:** Small-to-medium datasets where exploring a hierarchy of sub-clusters is valuable.
 
 ### 2.3 DBSCAN (Density-Based Spatial Clustering)
-DBSCAN defines clusters as dense regions separated by sparse areas. A point is a **core point** if at least `min_samples` points lie within radius $\varepsilon$. Unlike K-Means, DBSCAN does not need $K$ in advance, can find arbitrary shapes, and naturally labels isolated outlier tracks as noise (`-1`).
+- **How it works:** Connects points within radius $\varepsilon$ that have at least `min_samples` neighbors (core points) into dense regions, leaving sparse points unlabeled (`-1`).
+- **Advantages:** Discovers arbitrary non-convex shapes, automatically detects outliers/noise, and does not require specifying $K$.
+- **Disadvantages:** Sensitive to `eps` and `min_samples`; struggles when clusters have widely varying densities or high dimensionality.
+- **When to use:** Spatial or noisy datasets with non-spherical clusters and expected outliers.
 
 ### 2.4 Gaussian Mixture Models (GMM)
-GMM generalizes K-Means into a **soft, probabilistic** model: data is assumed to come from $K$ multivariate Gaussian distributions $p(x) = \sum_{k=1}^K \pi_k \mathcal{N}(x \mid \mu_k, \Sigma_k)$, fitted via Expectation-Maximization (EM). Allowing full covariance matrices ($\Sigma_k$) lets clusters take elliptical shapes with overlapping boundaries.
+- **How it works:** Models data as a mixture of $K$ multivariate Gaussians $p(x) = \sum_{k=1}^K \pi_k \mathcal{N}(x \mid \mu_k, \Sigma_k)$ fitted via Expectation-Maximization (EM).
+- **Advantages:** Soft probabilistic assignments (tracks can belong 70% to chill, 30% to acoustic) and flexible elliptical covariance shapes.
+- **Disadvantages:** Slower than K-Means, can converge to local optima, and estimates many covariance parameters in high dimensions.
+- **When to use:** Overlapping, elongated clusters where uncertainty/soft membership is useful.
 
 ### 2.5 Internal Evaluation Metrics
-Without true labels, we measure geometric quality:
-- **Silhouette Score** ($\in [-1, 1]$, higher is better): compares how close a point is to its own cluster vs. the nearest neighboring cluster.
-- **Davies–Bouldin Index** (lower is better): average similarity between each cluster and its closest neighbor.
-- **Calinski–Harabasz Index** (higher is better): ratio of between-cluster dispersion to within-cluster dispersion.
+- **Silhouette Score ($\in [-1, 1]$, higher better):** Cohesion vs. separation.
+- **Davies–Bouldin Index (lower better):** Average cluster overlap ratio.
+- **Calinski–Harabasz Index (higher better):** Between-cluster vs. within-cluster variance ratio.
 
 ---
 

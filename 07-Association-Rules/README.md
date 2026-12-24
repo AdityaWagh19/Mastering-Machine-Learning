@@ -16,23 +16,23 @@ End-to-end frequent itemset mining and association rule discovery comparing **Ap
 
 ## 2. Theoretical Foundations
 
-Association rule mining discovers co-occurrence patterns of the form $X \Rightarrow Y$ ("customers who buy $X$ also tend to buy $Y$").
+### 2.1 Rule Evaluation Metrics
+For an implication $X \Rightarrow Y$ (where $X \cap Y = \emptyset$):
+- **Support:** $\text{supp}(X) = P(X)$ — fraction of baskets containing $X$. Filters out rare coincidences.
+- **Confidence:** $\text{conf}(X \Rightarrow Y) = P(Y \mid X) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)}$ — how often $Y$ is bought when $X$ is in the cart. *Limitation:* always high if $Y$ is universally popular.
+- **Lift:** $\text{lift}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)\cdot\text{supp}(Y)}$ — measures true co-occurrence above random chance ($\text{lift} > 1$ = positive association, $1$ = independent).
 
-### 2.1 Core Rule Metrics: Support, Confidence, and Lift
-- **Support:** How often an itemset appears across all baskets:
-  $$\text{supp}(X) = \frac{\text{baskets containing } X}{\text{total baskets}}$$
-  Low-support rules may just be coincidences.
-- **Confidence:** The conditional probability of buying $Y$ given $X$ was bought:
-  $$\text{conf}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)}$$
-  *Trap:* If $Y$ is a bestseller bought by almost everyone (e.g., a shopping bag), confidence will be high even if $X$ and $Y$ are unrelated.
-- **Lift:** Corrects confidence by dividing by $Y$'s baseline popularity:
-  $$\text{lift}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X) \cdot \text{supp}(Y)}$$
-  $\text{lift} = 1$ means independence; $\text{lift} > 1$ indicates genuine positive co-occurrence.
+### 2.2 Apriori Algorithm
+- **How it works:** Exploits the **downward-closure property** (any subset of a frequent itemset must be frequent). It generates candidate itemsets level-by-level ($k=1, 2, 3, \dots$) and scans the transaction matrix at each level to prune candidates below `min_support`.
+- **Advantages:** Conceptually simple, easy to parallelize level-wise, guaranteed exact itemsets.
+- **Disadvantages:** Generates huge numbers of candidate pairs when `min_support` is low or baskets are dense, causing heavy memory and CPU overhead.
+- **When to use:** Small catalogs or educational baselines to benchmark against FP-Growth.
 
-### 2.2 Apriori vs. FP-Growth
-Testing every possible combination of 200 products ($2^{200}$) is computationally impossible. Both algorithms prune the search space using the **downward-closure principle**: *if an itemset is rare, any larger itemset containing it must also be rare.*
-- **Apriori** works level-by-level (1-itemsets $\to$ 2-itemsets $\to$ 3-itemsets), generating candidate pairs and scanning the basket matrix repeatedly.
-- **FP-Growth** avoids candidate generation altogether: it compresses all baskets into a compact prefix tree (**FP-Tree**) in two passes and mines frequent patterns recursively, making it dramatically faster on dense retail data.
+### 2.3 FP-Growth (Frequent Pattern Growth)
+- **How it works:** Compresses all baskets into a prefix tree (**FP-Tree**) in just two database passes, then recursively mines conditional pattern bases *without* generating explicit candidate pairs.
+- **Advantages:** Orders of magnitude faster than Apriori on dense retail data while returning the exact same frequent itemsets.
+- **Disadvantages:** The FP-Tree must fit in memory; slightly more complex tree structure to inspect.
+- **When to use:** Production market-basket analysis, cross-sell bundling, and large transaction logs.
 
 ---
 

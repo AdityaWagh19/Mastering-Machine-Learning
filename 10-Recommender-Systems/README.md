@@ -16,20 +16,19 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 
 ## 2. Theoretical Foundations
 
-Recommender systems predict what a user will enjoy next from sparse interaction history. There are two complementary paradigms:
-
 ### 2.1 Content-Based Filtering (TF-IDF + Cosine Similarity)
-Content-based recommenders match items using their metadata (genres, format) without needing other users' ratings. We convert each anime's genre tags into **TF-IDF** vectors (down-weighting ubiquitous tags like `Comedy` and up-weighting specific tags like `Mecha`) and rank candidates by **Cosine Similarity**:
-$$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$
-- *Strength:* Works immediately for brand-new titles (**no item cold-start**).
-- *Limitation:* Tends to recommend very similar items ("filter bubble") rather than surprising cross-genre hits.
+- **How it works:** Converts item metadata (genres, format) into **TF-IDF** vectors (up-weighting specific tags like `Mecha` and down-weighting common ones like `Comedy`) and ranks items by normalized inner product:
+  $$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$
+- **Advantages:** Works immediately for brand-new items with zero ratings (**no item cold-start**); transparent and easy to explain ("because you liked genres X, Y").
+- **Disadvantages:** Cannot capture subtle quality or community taste beyond metadata; prone to a "filter bubble" recommending overly similar titles.
+- **When to use:** New catalogs, cold-start items, or metadata-driven "More Like This" carousels.
 
-### 2.2 Collaborative Filtering & Matrix Factorization (Truncated SVD)
-Collaborative filtering learns from the collective behavior of all users in a sparse user–item rating matrix $R \in \mathbb{R}^{|U| \times |I|}$. Because some users rate generously (averaging 8.5) while others rate harshly (averaging 6.0), we first **mean-center** each user's ratings ($r_{ui} - \mu_u$) to remove personal bias.
-
-**Truncated SVD** factors the centered matrix into $k$ hidden ("latent") taste dimensions (such as preference for dark thrillers, slice-of-life, or long-running shonen):
-$$\tilde{R} \approx U_k \Sigma_k V_k^T, \quad \hat{r}_{ui} = \mu_u + u_u^T \Sigma_k v_i$$
-This captures subtle taste patterns across millions of ratings that genre tags alone cannot express.
+### 2.2 Collaborative Filtering via Matrix Factorization (Truncated SVD)
+- **How it works:** Mean-centers each user's ratings ($r_{ui} - \mu_u$) to remove personal rating harshness/generosity, then factors the sparse user–item matrix into $k$ latent taste dimensions:
+  $$\tilde{R} \approx U_k \Sigma_k V_k^T, \quad \hat{r}_{ui} = \mu_u + u_u^T \Sigma_k v_i$$
+- **Advantages:** Discovers hidden taste patterns across millions of ratings without needing item metadata; enables serendipitous cross-genre recommendations.
+- **Disadvantages:** Suffers from **cold-start** for brand-new users/items with no interaction history; pure SVD treats missing entries after centering as zero residual.
+- **When to use:** Personalized rating prediction and ranking once sufficient user–item interactions exist—often combined with content-based filtering in a hybrid system.
 
 ---
 

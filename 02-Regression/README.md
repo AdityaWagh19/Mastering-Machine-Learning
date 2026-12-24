@@ -17,23 +17,42 @@ End-to-end linear, polynomial, and regularized regression benchmark on **New Yor
 
 ## 2. Theoretical Foundations
 
-Regression models estimate a continuous target $y$ from input features $X$. While linear models are simple and interpretable, real-world pricing data introduces skew, nonlinearity, and correlated predictors.
+### 2.1 Log-Target Transformation (`log1p(price)`)
+- **How it works:** Transforms $y \to \ln(1 + y)$ before training and inverts predictions via $\exp(\hat{y}) - 1$.
+- **Advantages:** Compresses heavy right skew, stabilizes error variance (homoscedasticity), and ensures predicted prices never go negative after inversion.
+- **Disadvantages:** Minimizing RMSE in log space optimizes relative/percentage errors rather than raw dollar errors; exponentiating slightly underestimates the mean on skewed targets (Jensen's inequality).
+- **When to use:** Strictly positive, right-skewed targets such as prices, salaries, and counts.
 
-### 2.1 Why Log-Transform Skewed Targets?
-Nightly prices are strictly positive and heavily right-skewed: most listings are \$50–\$200, while luxury lofts reach \$1,000+. Fitting OLS directly on raw dollars causes large errors on expensive listings to dominate the squared-error loss. Predicting $y' = \ln(1 + y)$ compresses the tail, stabilizes error variance (homoscedasticity), and makes residuals approximately symmetric—meaning an error of $0.1$ in log space corresponds roughly to a 10% error regardless of price tier.
+### 2.2 Ordinary Least Squares (OLS)
+- **How it works:** Fits a hyperplane $\hat{y} = X\beta$ by minimizing the residual sum of squares $\min_{\beta} \|y - X\beta\|_2^2$.
+- **Advantages:** Closed-form solution, zero hyperparameters, fast, and coefficients are directly interpretable.
+- **Disadvantages:** Cannot capture nonlinear curves or feature interactions; sensitive to outliers and collinearity.
+- **When to use:** Strong baseline when relationships are roughly additive and linear.
 
-### 2.2 Ordinary Least Squares (OLS) & Polynomial Expansion
-OLS chooses weights $\beta$ to minimize the sum of squared residuals:
-$$\min_{\beta} \|y - X\beta\|_2^2$$
-Real estate pricing is rarely purely linear (e.g., distance from Midtown matters differently in Manhattan vs. Queens). **Polynomial Feature Expansion** adds squared and interaction terms ($x_1^2, x_1 x_2, \dots$), allowing a linear model to fit curved relationships. However, expanding features increases model flexibility and introduces **multicollinearity** (highly correlated columns), which causes OLS weights to swing wildly and overfit to noise (**high variance**).
+### 2.3 Polynomial Regression (Degree 2)
+- **How it works:** Expands features into squared and pairwise interaction terms ($x_i^2, x_i x_j$), then fits linear regression in that expanded space.
+- **Advantages:** Captures curved spatial and availability effects without leaving linear model tooling.
+- **Disadvantages:** Feature count grows quadratically ($O(p^2)$), introducing severe **multicollinearity** and high variance (overfitting) without regularization.
+- **When to use:** Low-to-moderate feature counts where domain interactions matter—paired with regularization.
 
-### 2.3 Regularization: Ridge, Lasso, and Elastic Net
-Regularization adds a penalty on coefficient size to trade a small amount of bias for a large reduction in variance:
-- **Ridge Regression ($L_2$ Penalty):** Adds $\alpha \sum_j \beta_j^2$. It shrinks correlated coefficients smoothly toward zero together, stabilizing estimates when features are collinear, though all features remain non-zero.
-- **Lasso Regression ($L_1$ Penalty):** Adds $\alpha \sum_j |\beta_j|$. Because the $L_1$ penalty has sharp corners at zero, Lasso drives uninformative coefficients to **exact zero**, performing automatic feature selection.
-- **Elastic Net ($L_1 + L_2$):**
+### 2.4 Ridge Regression ($L_2$ Regularization)
+- **How it works:** Adds a squared weight penalty $\alpha \|\beta\|_2^2$ to the OLS objective, shrinking correlated coefficients smoothly toward zero.
+- **Advantages:** Eliminates variance explosion from multicollinearity; closed-form solution; keeps all features.
+- **Disadvantages:** Does not perform feature selection (coefficients approach zero but rarely hit exact zero); requires feature scaling.
+- **When to use:** Many correlated predictors (like degree-2 polynomial expansions) where most features contribute small signal.
+
+### 2.5 Lasso Regression ($L_1$ Regularization)
+- **How it works:** Adds an absolute weight penalty $\alpha \|\beta\|_1$, whose diamond-shaped constraint drives weak coefficients to **exact zero**.
+- **Advantages:** Automatic feature selection producing sparse, interpretable models.
+- **Disadvantages:** When two features are highly correlated, Lasso arbitrarily picks one and zeros the other; no closed-form solution.
+- **When to use:** High-dimensional feature spaces where you expect only a subset of features to matter.
+
+### 2.6 Elastic Net ($L_1 + L_2$)
+- **How it works:** Combines both penalties:
   $$\min_{\beta} \|y - X\beta\|_2^2 + \alpha \rho \|\beta\|_1 + \frac{\alpha(1-\rho)}{2}\|\beta\|_2^2$$
-  Combines Lasso's sparsity with Ridge's stability when groups of features are strongly correlated.
+- **Advantages:** Achieves Lasso's sparsity while keeping Ridge's grouping stability on correlated features.
+- **Disadvantages:** Adds a second hyperparameter (`l1_ratio` $\rho$) alongside $\alpha$, increasing tuning time.
+- **When to use:** Polynomial or wide tabular datasets with both irrelevant features and correlated feature groups.
 
 ---
 

@@ -16,24 +16,31 @@ End-to-end bagging and boosting benchmark on **Lending Club Loan Data** (80,000-
 
 ## 2. Theoretical Foundations
 
-A single decision tree is a low-bias, high-variance learner: small changes in the training data can produce a completely different tree. **Ensemble methods** combine many base trees so their errors cancel out—either by averaging independent trees (**bagging**) or by iteratively correcting mistakes (**boosting**).
+### 2.1 Random Forest (Bagging + Feature Subsampling)
+- **How it works:** Trains $B$ deep decision trees independently on bootstrap resamples, restricting each split to a random subset of $m \approx \sqrt{p}$ features so dominant predictors don't make every tree identical. Predictions are averaged.
+- **Advantages:** Dramatically reduces variance without increasing bias, handles missing/unscaled tabular features well, naturally parallelizable, and hard to overfit.
+- **Disadvantages:** Large model size on disk, slower inference than a single tree, and weaker on subtle sequential residual patterns than boosting.
+- **When to use:** Strong, low-maintenance tabular baseline with minimal hyperparameter tuning.
 
-### 2.1 Bagging & Random Forest (Variance Reduction)
-**Bootstrap Aggregating (Bagging)** trains $B$ deep trees on random resamples of the data and averages their predictions. **Random Forest** goes one step further: at each split, it only considers a random subset of $m \approx \sqrt{p}$ features. This prevents one dominant feature (like `int_rate`) from making every tree look identical, **decorrelating** the trees so averaging dramatically cuts variance without increasing bias.
+### 2.2 AdaBoost (Adaptive Boosting)
+- **How it works:** Trains shallow trees (stumps) sequentially, increasing weights on misclassified borrowers after each round and combining learners by accuracy weight $\alpha_t = \frac{1}{2}\ln\frac{1 - \epsilon_t}{\epsilon_t}$.
+- **Advantages:** Simple, converts very weak learners into a strong classifier, low memory footprint.
+- **Disadvantages:** Sensitive to noisy labels and outliers (which receive exponentially growing weights); largely superseded by Gradient Boosting.
+- **When to use:** Clean datasets with low label noise and simple interaction structure.
 
-### 2.2 AdaBoost (Adaptive Reweighting)
-Unlike Random Forest's parallel trees, **AdaBoost** builds trees sequentially. After each shallow tree (stump), it increases the sample weights of misclassified borrowers so the next tree focuses harder on difficult cases. Final predictions are a weighted vote where more accurate trees receive higher weight $\alpha_t = \frac{1}{2}\ln\frac{1 - \epsilon_t}{\epsilon_t}$.
-
-### 2.3 Gradient Boosting (Residual Fitting / Bias Reduction)
-**Gradient Boosting Machines (GBM)** frame boosting as numerical optimization in function space. Instead of reweighting rows, each new tree $h_t(x)$ is trained to predict the **negative gradient** (pseudo-residuals) of the loss function left behind by the current ensemble:
-$$r_{it} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$$
-A small `learning_rate` ($\eta$) shrinks each tree's contribution so the ensemble converges smoothly without overfitting.
+### 2.3 Gradient Boosting (GBM)
+- **How it works:** Fits each new shallow tree sequentially to the **negative gradient** (pseudo-residuals) of the loss function:
+  $$r_{it} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$$
+  shrunk by a small `learning_rate` ($\eta$).
+- **Advantages:** Directly reduces bias and captures complex nonlinear feature interactions; supports custom differentiable loss functions.
+- **Disadvantages:** Sequential training is slower than Random Forest; sensitive to `learning_rate`, `max_depth`, and `n_estimators` (can overfit if too deep/numerous).
+- **When to use:** Medium-sized tabular datasets where accuracy matters more than training speed.
 
 ### 2.4 XGBoost (Regularized Second-Order Boosting)
-**XGBoost** improves upon standard GBM in three key ways:
-1. Uses both first-order gradients ($g_i$) and second-order curvature ($h_i$) via a Taylor approximation for faster, more accurate splits.
-2. Adds explicit regularization $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \|w\|_2^2$ on the number of leaves $T$ and leaf weights $w$.
-3. Learns optimal default split directions for missing values automatically and supports `scale_pos_weight` for imbalanced credit default data.
+- **How it works:** Uses both first-order gradients ($g_i$) and second-order Hessians ($h_i$) to find optimal splits, while penalizing leaf count $T$ and leaf weights $w$ via $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \|w\|_2^2$.
+- **Advantages:** Histogram-accelerated and parallelized split finding, built-in $L_1/L_2$ tree regularization, native missing-value routing, and `scale_pos_weight` for imbalanced targets.
+- **Disadvantages:** More hyperparameters to tune; can overfit small datasets if regularization is too weak.
+- **When to use:** Industry standard for large-scale, messy, imbalanced tabular classification and regression.
 
 ---
 

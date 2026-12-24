@@ -17,30 +17,35 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
 
 ## 2. Theoretical Foundations
 
-In applied machine learning, model performance is often bounded more by **data quality and experimental hygiene** than by algorithm choice. This module covers four foundational principles of tabular data preparation:
+### 2.1 Missing Data Handling & Informative Missingness
+- **How it works:** Missingness is classified under Rubin's taxonomy as **MCAR** (completely random, e.g., `children`), **MAR** (explained by other columns), or **MNAR / Informative** (missingness itself carries signal—e.g., `NULL` in `agent`/`company` means a direct booking). We materialize binary flags (`has_agent`, `has_company`) *before* imputing `0`.
+- **Advantages:** Preserves structural business signal instead of silently conflating "missing" with a real ID; prevents row deletion bias.
+- **Disadvantages:** Adds extra binary columns; if missingness mechanisms change in production (e.g., a new booking portal logs IDs differently), the flag distribution shifts.
+- **When to use:** Whenever `NULL` represents a meaningful state (e.g., "not applicable" or "no account") rather than random sensor dropout.
 
-### 2.1 Understanding Missing Data (Rubin's Taxonomy)
-Before filling in blank cells, we ask *why* a value is missing:
-- **MCAR (Missing Completely at Random):** The missingness has no relationship with any data—observed or unobserved (for example, a rare clerical omission in `children`). Simple imputation (such as `0` or the median) is safe.
-- **MAR (Missing at Random):** The missingness can be explained by other observed columns (for example, `reviews_per_month` is missing when `number_of_reviews == 0`).
-- **MNAR / Informative Missingness:** The fact that a value is missing is itself a meaningful signal. In hotel booking logs, a `NULL` in `agent` or `company` means the customer booked directly rather than through a travel agency or corporate account. If we blindly impute `0`, the model loses the distinction between "no agent" and an ID. Creating binary indicator flags (`has_agent`, `has_company`) *before* imputation preserves that information.
+### 2.2 Target Leakage & Train-First Splitting
+- **How it works:** Removes post-outcome columns (`reservation_status`, `reservation_status_date`) upfront and performs `train_test_split` *before* fitting imputers, scalers, or rare-category vocabularies (`top_15` countries).
+- **Advantages:** Guarantees test metrics reflect real-world deployment performance rather than memorized future outcomes or test-set statistics.
+- **Disadvantages:** Slightly more boilerplate code (wrapping transformers in `Pipeline`/`ColumnTransformer` instead of transforming the full DataFrame).
+- **When to use:** Always—mandatory for every supervised ML pipeline.
 
-### 2.2 Target Leakage & Splitting Order
-**Target leakage** happens when information from the future—or statistics from the test set—sneaks into training:
-- **Post-Outcome Leakage:** Columns like `reservation_status` (`Canceled`, `Check-Out`) are recorded *after* the guest arrives or cancels. Keeping them produces near-100% accuracy in notebooks that collapses completely in production.
-- **Preprocessing Leakage:** If you compute a scaler's mean/IQR, a rare-category list, or synthetic SMOTE points on the entire dataset before splitting, knowledge of the test distribution leaks into training. **Golden rule:** split first, then `fit` every transformer strictly on `X_train`.
+### 2.3 Robust Scaling
+- **How it works:** Centers each numeric feature by its median ($Q_2$) and divides by its interquartile range ($Q_3 - Q_1$):
+  $$x_{\text{scaled}} = \frac{x - Q_2(x)}{Q_3(x) - Q_1(x)}$$
+- **Advantages:** Resistant to extreme outliers (like `adr = 5400` or extreme `lead_time`) that distort the mean and standard deviation in `StandardScaler`.
+- **Disadvantages:** Does not bound values to a fixed `[0, 1]` range; less effective if features are strictly bounded or bimodal.
+- **When to use:** Tabular datasets with heavy-tailed numeric columns and pricing/duration anomalies.
 
-### 2.3 Robust Scaling vs. Standard Scaling
-Standard scaling ($z = \frac{x - \mu}{\sigma}$) is sensitive to extreme outliers because a single erroneous value (such as `adr = 5400`) inflates $\mu$ and $\sigma$, squashing normal observations into a narrow band. **Robust Scaling** uses order statistics—the median ($Q_2$) and interquartile range ($Q_3 - Q_1$):
-$$x_{\text{scaled}} = \frac{x - Q_2(x)}{Q_3(x) - Q_1(x)}$$
-This keeps typical bookings well-spaced even when heavy tails exist.
-
-### 2.4 Class Imbalance & Leakage-Free Resampling
-When one class is rarer than the other, standard accuracy rewards predicting the majority class. Instead, we track **PR-AUC** (Precision–Recall Area Under Curve) and **Balanced Accuracy**, which directly measure how well the model catches the minority class without raising excessive false alarms.
-- **Class Weighting:** Penalizes mistakes on the minority class more heavily during training without altering the data.
-- **SMOTE (Synthetic Minority Over-sampling Technique):** Creates new minority examples by interpolating between an existing minority point $x_i$ and one of its $k$-nearest minority neighbors $x_{\text{nn}}$:
-  $$x_{\text{new}} = x_i + \lambda(x_{\text{nn}} - x_i), \quad \lambda \in [0, 1]$$
-  Wrapping SMOTE inside `imblearn.pipeline.Pipeline` ensures synthetic samples are only ever created from training folds.
+### 2.4 Imbalance Strategies: Class Weighting vs. SMOTE vs. Undersampling
+- **Class Weighting (`class_weight='balanced'`):**
+  - *How it works:* Multiplies the loss of each class by $w_c = \frac{N}{2 N_c}$ so minority errors cost more.
+  - *Pros:* Zero synthetic data, fast, no extra memory. *Cons:* Can over-predict the minority class if probabilities aren't calibrated afterward.
+- **SMOTE (Synthetic Minority Over-sampling Technique):**
+  - *How it works:* Generates synthetic minority points along line segments between a point $x_i$ and one of its $k$-nearest minority neighbors: $x_{\text{new}} = x_i + \lambda(x_{\text{nn}} - x_i)$. Wrapped inside `imblearn.pipeline.Pipeline` so it only runs on training folds.
+  - *Pros:* Gives classifiers smoother minority decision regions than exact duplication. *Cons:* Can synthesize noisy points in overlapping class regions or high dimensions; slower training.
+- **Random Undersampling:**
+  - *How it works:* Randomly drops majority-class rows until classes are balanced.
+  - *Pros:* Very fast training on massive datasets. *Cons:* Discards potentially useful majority-class information.
 
 ---
 

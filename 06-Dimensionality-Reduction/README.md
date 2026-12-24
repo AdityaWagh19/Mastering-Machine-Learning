@@ -16,18 +16,26 @@ End-to-end linear, supervised, and manifold dimensionality reduction on **Human 
 
 ## 2. Theoretical Foundations
 
-When datasets have hundreds of correlated sensor features, models face the **curse of dimensionality**: distances between points become less informative, training slows down, and models overfit. Dimensionality reduction compresses $p$ features into $k \ll p$ informative coordinates.
+High-dimensional datasets suffer from the **curse of dimensionality**: correlated features inflate model variance and distance metrics lose contrast.
 
-### 2.1 Principal Component Analysis (PCA — Unsupervised Linear)
-PCA finds orthogonal directions (principal components) along which the data varies the most, by eigendecomposing the covariance matrix $\Sigma = \frac{1}{n}X^T X$. Keeping enough components to explain 95% of total variance removes redundant noise while retaining most signal. Because PCA is **unsupervised**, it preserves high-variance directions even if they don't separate classes.
+### 2.1 Principal Component Analysis (PCA)
+- **How it works:** Projects standardized data onto orthogonal eigenvectors of the covariance matrix $\Sigma = \frac{1}{n}X^T X$, ordered by explained variance. Choosing `n_components=0.95` retains 95% of variance while discarding redundant noise.
+- **Advantages:** Fast, deterministic, removes multicollinearity, and supports out-of-sample `.transform(X_test)` for downstream models.
+- **Disadvantages:** Unsupervised (high-variance directions may not separate classes); linear only; principal components are linear combinations that are harder to interpret than raw features.
+- **When to use:** Pre-reducing wide correlated features before linear models, clustering, or t-SNE.
 
-### 2.2 Linear Discriminant Analysis (LDA — Supervised Linear)
-Unlike PCA, **LDA uses class labels** to find axes that simultaneously pull different classes far apart ($S_B$, between-class scatter) and keep each class tight ($S_W$, within-class scatter):
-$$J(W) = \frac{\det(W^T S_B W)}{\det(W^T S_W W)}$$
-With $C = 6$ activity classes, LDA produces at most $C - 1 = 5$ discriminant axes—often matching full 561-D classification accuracy in just 5 dimensions.
+### 2.2 Linear Discriminant Analysis (LDA)
+- **How it works:** Supervised projection finding at most $C - 1$ axes (5 for 6 classes) that maximize between-class scatter $S_B$ relative to within-class scatter $S_W$:
+  $$J(W) = \frac{\det(W^T S_B W)}{\det(W^T S_W W)}$$
+- **Advantages:** Directly optimizes class separability; compresses 561 dimensions down to 5 while preserving near-full classification accuracy.
+- **Disadvantages:** Requires labeled training data; capped at $C - 1$ dimensions; assumes roughly Gaussian classes with shared covariance.
+- **When to use:** Supervised compression when class separation is the primary goal.
 
-### 2.3 t-SNE (Nonlinear Manifold Visualization)
-Linear projections cannot untangle curved manifolds. **t-SNE** converts high-dimensional distances into conditional probabilities $p_{j|i}$ and arranges points in 2D so that low-dimensional Student-$t$ probabilities $q_{ij}$ match them by minimizing $\text{KL}(P \| Q)$. Using a heavy-tailed $t$-distribution prevents distant points from crowding together. **Important caveat:** t-SNE is meant for *visualization*, not downstream feature pipelines, and cluster sizes/distances in a t-SNE plot should not be over-interpreted.
+### 2.3 t-SNE (t-Distributed Stochastic Neighbor Embedding)
+- **How it works:** Converts high-dimensional pairwise distances into Gaussian probabilities $p_{j|i}$ and arranges points in 2D using a heavy-tailed Student-$t$ distribution $q_{ij}$ by minimizing $\text{KL}(P \| Q)$.
+- **Advantages:** Unmatched at revealing local nonlinear clusters and sub-manifolds in 2D/3D plots.
+- **Disadvantages:** Computationally expensive ($O(n^2)$ or $O(n \log n)$), non-deterministic, has no `.transform()` for new points, and global inter-cluster distances/sizes are not reliable.
+- **When to use:** Exploratory visualization only—never as an input feature transformer for production models.
 
 ---
 

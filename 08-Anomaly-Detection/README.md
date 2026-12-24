@@ -16,18 +16,23 @@ End-to-end unsupervised anomaly detection comparing **Isolation Forest** and **O
 
 ## 2. Theoretical Foundations
 
-In predictive maintenance, failures are rare, costly, and diverse—meaning we often cannot collect labeled examples of every possible fault. Instead, **unsupervised / novelty detection** learns what *healthy operation* looks like and flags deviations as anomalies.
-
-### 2.1 Remaining Useful Life (RUL) & Healthy Baseline Protocol
-Each engine runs from healthy state (`cycle = 1`) until failure (`max_cycle`). We define $\text{RUL} = \text{max\_cycle} - \text{cycle}$. By training detectors *only* on early-life cycles (`RUL > 100`) of engines 1–70, the models never see failure labels—they must detect emerging degradation on unseen engines 71–100 purely from sensor drift.
+### 2.1 Novelty Detection Protocol (Healthy-Only Training)
+- **How it works:** Detectors are trained *only* on early-life cycles (`RUL > 100`) where engines operate normally, then scored on unseen engines across their entire life toward failure (`RUL <= 30`).
+- **Advantages:** Requires zero failure labels during training and generalizes to previously unseen fault modes.
+- **Disadvantages:** Assumes the healthy training window covers all normal operating regimes (e.g., all altitudes/throttles); otherwise normal regime shifts trigger false alarms.
 
 ### 2.2 Isolation Forest
-Most algorithms try to profile normal points first. **Isolation Forest** flips the idea: anomalies are "few and different," so they are much easier to isolate. It builds random binary trees by picking a random sensor and a random split value. Normal points sit in dense clusters and require many splits to isolate, whereas degraded readings sit far from the cluster and are isolated near the root (short path length $E[h(x)]$). The anomaly score is:
-$$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
-Values close to $1$ indicate strong anomalies; values below $0.5$ indicate normal behavior.
+- **How it works:** Builds random binary trees by choosing a random sensor and split threshold. Outliers sit away from dense healthy clusters and are isolated near the root in fewer splits $E[h(x)]$, producing higher anomaly scores:
+  $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+- **Advantages:** Linear time complexity $O(n \log n)$, handles high-dimensional sensor telemetry well, no distance matrix required, minimal tuning (`contamination`, `n_estimators`).
+- **Disadvantages:** Axis-aligned splits can struggle with diagonal/correlated anomalies; less effective if anomalies form a dense cluster of their own.
+- **When to use:** Default choice for high-dimensional tabular or industrial sensor anomaly detection.
 
-### 2.3 One-Class SVM
-**One-Class SVM** maps healthy telemetry into an RBF kernel space and learns the tightest boundary enclosing the normal data. The hyperparameter $\nu \in (0, 1]$ acts as an upper bound on the fraction of training points allowed outside the boundary (outliers). Any future cycle falling outside that learned envelope receives a negative decision score.
+### 2.3 One-Class SVM (RBF Kernel)
+- **How it works:** Maps healthy observations into an RBF kernel space and learns the tightest boundary enclosing normal data, allowing at most a fraction $\nu \in (0, 1]$ of training points outside the boundary.
+- **Advantages:** Learns smooth, curved, non-axis-aligned envelopes around complex multi-sensor correlations.
+- **Disadvantages:** Sensitive to `nu` and `gamma` hyperparameters; scales poorly ($O(n^2)$–$O(n^3)$) on large datasets; requires strict feature scaling.
+- **When to use:** Small-to-medium, tightly correlated continuous telemetry where curved normal envelopes matter.
 
 ---
 

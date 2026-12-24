@@ -16,24 +16,35 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 
 ## 2. Theoretical Foundations
 
-Different classification families make fundamentally different assumptions about how classes are separated in feature space:
+### 2.1 Logistic Regression
+- **How it works:** Passes a linear score $w^T x + b$ through the sigmoid function $\sigma(z) = \frac{1}{1 + e^{-z}}$ to output calibrated class probabilities, trained by minimizing binary cross-entropy.
+- **Advantages:** Fast, convex (global optimum), well-calibrated probabilities, and interpretable log-odds weights; supports `class_weight='balanced'`.
+- **Disadvantages:** Assumes a linear decision boundary in feature space; struggles with complex nonlinear interactions unless engineered.
+- **When to use:** First baseline for any binary tabular classification task, especially when interpretability matters.
 
-### 2.1 Logistic Regression (Linear Discriminative)
-Models the probability of the positive class by passing a linear combination of features through the sigmoid function:
-$$P(y=1 \mid x) = \frac{1}{1 + e^{-(w^T x + b)}}$$
-Trained by minimizing binary cross-entropy, it produces well-calibrated probabilities and directly interpretable weights, but can only learn linear decision boundaries unless features are engineered.
+### 2.2 K-Nearest Neighbors (KNN)
+- **How it works:** Stores the training set and classifies a query point by distance-weighted majority vote among its $k$ nearest neighbors in Euclidean space.
+- **Advantages:** Non-parametric (can learn arbitrary curved boundaries), zero training time, intuitive.
+- **Disadvantages:** Slow at prediction time ($O(n)$ distance checks), breaks down in high dimensions (*curse of dimensionality*), and completely fails without feature scaling.
+- **When to use:** Small-to-medium, low-dimensional, well-scaled datasets with local cluster structure.
 
-### 2.2 K-Nearest Neighbors (Non-Parametric, Instance-Based)
-Makes no global assumption about data shape. To classify a new employee, KNN finds the $k$ closest training points (by Euclidean distance) and takes a distance-weighted vote. Because distances are dominated by whichever column has the largest numeric range (e.g., `MonthlyIncome` vs. `JobLevel`), **feature scaling is mandatory**. Performance also degrades as dimensionality grows (*curse of dimensionality*).
+### 2.3 Gaussian Naive Bayes
+- **How it works:** Applies Bayes' theorem $P(y \mid x) \propto P(y)\prod_j \mathcal{N}(x_j \mid \mu_{j,y}, \sigma^2_{j,y})$, modeling each feature as an independent Gaussian per class.
+- **Advantages:** Extremely fast training and inference, works well with very little data, naturally handles multi-class problems.
+- **Disadvantages:** Conditional independence assumption is routinely violated by correlated HR features (e.g., `Age`, `MonthlyIncome`), leading to overconfident probability estimates.
+- **When to use:** Ultra-fast baseline, small datasets, or high-dimensional sparse data (Multinomial/Bernoulli NB).
 
-### 2.3 Gaussian Naive Bayes (Generative Probabilistic)
-Uses Bayes' theorem to compute $P(y \mid x) \propto P(y)\prod_j P(x_j \mid y)$, assuming each feature follows a Gaussian distribution and that features are **conditionally independent** given the class. Even when independence is violated (e.g., `Age` and `TotalWorkingYears` are correlated), Naive Bayes often performs surprisingly well on small datasets and trains almost instantaneously.
+### 2.4 Support Vector Machine (SVM — RBF Kernel)
+- **How it works:** Finds the maximum-margin separating hyperplane in a kernel-induced space via $K(x, x') = \exp(-\gamma \|x - x'\|^2)$, trading margin width against misclassifications via $C$.
+- **Advantages:** Effective in high dimensions, captures smooth nonlinear boundaries, and resistant to overfitting when $C$ is tuned.
+- **Disadvantages:** Training scales poorly ($O(n^2)$–$O(n^3)$) on large datasets; requires feature scaling and `probability=True` (Platt scaling) for calibrated probabilities.
+- **When to use:** Small-to-medium datasets (< 20k rows) with complex, smooth class boundaries.
 
-### 2.4 Support Vector Machine with RBF Kernel (Maximum Margin)
-Instead of merely separating classes, an SVM seeks the hyperplane with the **widest possible margin** between them. Using the **RBF (Radial Basis Function) kernel** $K(x, x') = \exp(-\gamma \|x - x'\|^2)$, it implicitly maps data into a higher-dimensional space to learn smooth, nonlinear boundaries. The hyperparameter $C$ controls the trade-off between a wide margin and fewer misclassifications.
-
-### 2.5 Decision Tree (Axis-Aligned Partitioning)
-Recursively splits data using threshold rules (e.g., `OverTime == Yes` and `MonthlyIncome < 3000`) chosen to maximize node purity via **Gini impurity** ($1 - \sum_k p_k^2$). Trees are scale-invariant and easy to explain, but deep unconstrained trees easily memorize training noise—requiring `max_depth` regularization.
+### 2.5 Decision Tree (CART)
+- **How it works:** Recursively splits data using axis-aligned thresholds that minimize node **Gini impurity** ($1 - \sum_k p_k^2$).
+- **Advantages:** No feature scaling needed, handles mixed types naturally, and produces human-readable `if-else` rules.
+- **Disadvantages:** High variance (small data changes alter the tree), axis-aligned staircase boundaries, and severe overfitting without `max_depth`/`min_samples_leaf` limits.
+- **When to use:** Rule extraction, interpretability, or as the building block for ensembles (Random Forest / XGBoost).
 
 ---
 
