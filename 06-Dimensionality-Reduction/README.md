@@ -16,11 +16,18 @@ End-to-end linear, supervised, and manifold dimensionality reduction on **Human 
 
 ## 2. Theoretical Foundations
 
-High-dimensional spaces suffer from the **curse of dimensionality** (pairwise distances concentrate, sample complexity grows exponentially). We compare three paradigms:
-- **PCA (Unsupervised Linear):** Finds orthogonal directions maximizing total variance by eigendecomposing the covariance matrix $\Sigma = \frac{1}{n}X^T X$. Optimal linear reconstruction in $L_2$ sense, but ignores class labels.
-- **LDA (Supervised Linear):** Projects onto at most $C - 1$ axes maximizing the Fisher criterion (ratio of between-class scatter $S_B$ to within-class scatter $S_W$):
-  $$J(W) = \frac{\det(W^T S_B W)}{\det(W^T S_W W)}$$
-- **t-SNE (Nonlinear Manifold):** Converts high-dimensional Euclidean distances into conditional Gaussian probabilities $p_{j|i}$ and minimizes $\text{KL}(P \| Q)$ against low-dimensional Student-$t$ ($df=1$) probabilities $q_{ij}$. The heavy-tailed $t$-distribution alleviates the "crowding problem" and reveals local cluster structure, though global distances are not preserved.
+When datasets have hundreds of correlated sensor features, models face the **curse of dimensionality**: distances between points become less informative, training slows down, and models overfit. Dimensionality reduction compresses $p$ features into $k \ll p$ informative coordinates.
+
+### 2.1 Principal Component Analysis (PCA — Unsupervised Linear)
+PCA finds orthogonal directions (principal components) along which the data varies the most, by eigendecomposing the covariance matrix $\Sigma = \frac{1}{n}X^T X$. Keeping enough components to explain 95% of total variance removes redundant noise while retaining most signal. Because PCA is **unsupervised**, it preserves high-variance directions even if they don't separate classes.
+
+### 2.2 Linear Discriminant Analysis (LDA — Supervised Linear)
+Unlike PCA, **LDA uses class labels** to find axes that simultaneously pull different classes far apart ($S_B$, between-class scatter) and keep each class tight ($S_W$, within-class scatter):
+$$J(W) = \frac{\det(W^T S_B W)}{\det(W^T S_W W)}$$
+With $C = 6$ activity classes, LDA produces at most $C - 1 = 5$ discriminant axes—often matching full 561-D classification accuracy in just 5 dimensions.
+
+### 2.3 t-SNE (Nonlinear Manifold Visualization)
+Linear projections cannot untangle curved manifolds. **t-SNE** converts high-dimensional distances into conditional probabilities $p_{j|i}$ and arranges points in 2D so that low-dimensional Student-$t$ probabilities $q_{ij}$ match them by minimizing $\text{KL}(P \| Q)$. Using a heavy-tailed $t$-distribution prevents distant points from crowding together. **Important caveat:** t-SNE is meant for *visualization*, not downstream feature pipelines, and cluster sizes/distances in a t-SNE plot should not be over-interpreted.
 
 ---
 

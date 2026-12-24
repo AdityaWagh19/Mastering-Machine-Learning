@@ -16,13 +16,24 @@ End-to-end bagging and boosting benchmark on **Lending Club Loan Data** (80,000-
 
 ## 2. Theoretical Foundations
 
-Ensemble methods combine multiple weak or high-variance base learners to reduce generalization error:
-- **Bagging & Random Forest (Variance Reduction):** Trains $B$ deep trees independently on bootstrap samples, sampling $m \approx \sqrt{p}$ candidate features at each split to decorrelate trees. Averaging $B$ trees with pairwise correlation $\rho$ reduces variance to $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$.
-- **AdaBoost (Adaptive Reweighting):** Trains shallow stumps sequentially, increasing weights on misclassified examples and weighting each learner by $\alpha_t = \frac{1}{2}\ln\frac{1 - \epsilon_t}{\epsilon_t}$ (stagewise additive modeling under exponential loss).
-- **Gradient Boosting (Bias Reduction):** Fits each new tree $h_t(x)$ to the negative gradient (pseudo-residuals) of a differentiable loss:
-  $$r_{it} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$$
-- **XGBoost (Regularized Second-Order Boosting):** Approximates the objective via a second-order Taylor expansion using both gradients $g_i$ and Hessians $h_i$, with explicit tree complexity regularization $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \|w\|_2^2$:
-  $$\mathcal{L}^{(t)} \approx \sum_{i=1}^n \left[g_i f_t(x_i) + \frac{1}{2} h_i f_t^2(x_i)\right] + \Omega(f_t)$$
+A single decision tree is a low-bias, high-variance learner: small changes in the training data can produce a completely different tree. **Ensemble methods** combine many base trees so their errors cancel out—either by averaging independent trees (**bagging**) or by iteratively correcting mistakes (**boosting**).
+
+### 2.1 Bagging & Random Forest (Variance Reduction)
+**Bootstrap Aggregating (Bagging)** trains $B$ deep trees on random resamples of the data and averages their predictions. **Random Forest** goes one step further: at each split, it only considers a random subset of $m \approx \sqrt{p}$ features. This prevents one dominant feature (like `int_rate`) from making every tree look identical, **decorrelating** the trees so averaging dramatically cuts variance without increasing bias.
+
+### 2.2 AdaBoost (Adaptive Reweighting)
+Unlike Random Forest's parallel trees, **AdaBoost** builds trees sequentially. After each shallow tree (stump), it increases the sample weights of misclassified borrowers so the next tree focuses harder on difficult cases. Final predictions are a weighted vote where more accurate trees receive higher weight $\alpha_t = \frac{1}{2}\ln\frac{1 - \epsilon_t}{\epsilon_t}$.
+
+### 2.3 Gradient Boosting (Residual Fitting / Bias Reduction)
+**Gradient Boosting Machines (GBM)** frame boosting as numerical optimization in function space. Instead of reweighting rows, each new tree $h_t(x)$ is trained to predict the **negative gradient** (pseudo-residuals) of the loss function left behind by the current ensemble:
+$$r_{it} = -\left[\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}\right]_{F = F_{t-1}}$$
+A small `learning_rate` ($\eta$) shrinks each tree's contribution so the ensemble converges smoothly without overfitting.
+
+### 2.4 XGBoost (Regularized Second-Order Boosting)
+**XGBoost** improves upon standard GBM in three key ways:
+1. Uses both first-order gradients ($g_i$) and second-order curvature ($h_i$) via a Taylor approximation for faster, more accurate splits.
+2. Adds explicit regularization $\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \|w\|_2^2$ on the number of leaves $T$ and leaf weights $w$.
+3. Learns optimal default split directions for missing values automatically and supports `scale_pos_weight` for imbalanced credit default data.
 
 ---
 

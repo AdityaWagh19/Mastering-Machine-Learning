@@ -16,11 +16,20 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 
 ## 2. Theoretical Foundations
 
-- **Content-Based Filtering (TF-IDF + Cosine Similarity):** Represents item metadata (genres, format) as sparse TF-IDF vectors $v_i$ and ranks items by normalized inner product:
-  $$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$
-  Solves the **new-item cold-start** problem without requiring user interaction history, but cannot capture cross-genre serendipity.
-- **Matrix Factorization (Truncated SVD):** Models the sparse user–item interaction matrix $R \in \mathbb{R}^{|U| \times |I|}$ in a $k$-dimensional latent preference space. Mean-centering each user's ratings ($r_{ui} - \mu_u$) removes individual rating-scale bias before computing the rank-$k$ decomposition:
-  $$\tilde{R} \approx U_k \Sigma_k V_k^T, \quad \hat{r}_{ui} = \mu_u + u_u^T \Sigma_k v_i$$
+Recommender systems predict what a user will enjoy next from sparse interaction history. There are two complementary paradigms:
+
+### 2.1 Content-Based Filtering (TF-IDF + Cosine Similarity)
+Content-based recommenders match items using their metadata (genres, format) without needing other users' ratings. We convert each anime's genre tags into **TF-IDF** vectors (down-weighting ubiquitous tags like `Comedy` and up-weighting specific tags like `Mecha`) and rank candidates by **Cosine Similarity**:
+$$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$
+- *Strength:* Works immediately for brand-new titles (**no item cold-start**).
+- *Limitation:* Tends to recommend very similar items ("filter bubble") rather than surprising cross-genre hits.
+
+### 2.2 Collaborative Filtering & Matrix Factorization (Truncated SVD)
+Collaborative filtering learns from the collective behavior of all users in a sparse user–item rating matrix $R \in \mathbb{R}^{|U| \times |I|}$. Because some users rate generously (averaging 8.5) while others rate harshly (averaging 6.0), we first **mean-center** each user's ratings ($r_{ui} - \mu_u$) to remove personal bias.
+
+**Truncated SVD** factors the centered matrix into $k$ hidden ("latent") taste dimensions (such as preference for dark thrillers, slice-of-life, or long-running shonen):
+$$\tilde{R} \approx U_k \Sigma_k V_k^T, \quad \hat{r}_{ui} = \mu_u + u_u^T \Sigma_k v_i$$
+This captures subtle taste patterns across millions of ratings that genre tags alone cannot express.
 
 ---
 

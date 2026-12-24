@@ -16,13 +16,23 @@ End-to-end frequent itemset mining and association rule discovery comparing **Ap
 
 ## 2. Theoretical Foundations
 
-For itemsets $X, Y \subseteq \mathcal{I}$ with $X \cap Y = \emptyset$:
-- **Support:** $\text{supp}(X) = \frac{|\{T \in \mathcal{D} : X \subseteq T\}|}{|\mathcal{D}|}$ (frequency of co-occurrence).
-- **Confidence:** $\text{conf}(X \Rightarrow Y) = P(Y \mid X) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)}$. High confidence can be misleading if $Y$ itself is very frequent.
-- **Lift:** $\text{lift}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)\cdot\text{supp}(Y)}$. $\text{lift} > 1$ confirms positive dependence beyond independent chance.
-- **Apriori vs. FP-Growth:**
-  - **Apriori** relies on the *downward-closure (anti-monotonicity)* property: any subset of a frequent itemset must also be frequent. It performs breadth-first candidate generation and multiple database scans.
-  - **FP-Growth** compresses transactions into a prefix tree (**FP-Tree**) in two scans and mines conditional pattern bases recursively *without* explicit candidate generation, yielding major speedups on dense baskets.
+Association rule mining discovers co-occurrence patterns of the form $X \Rightarrow Y$ ("customers who buy $X$ also tend to buy $Y$").
+
+### 2.1 Core Rule Metrics: Support, Confidence, and Lift
+- **Support:** How often an itemset appears across all baskets:
+  $$\text{supp}(X) = \frac{\text{baskets containing } X}{\text{total baskets}}$$
+  Low-support rules may just be coincidences.
+- **Confidence:** The conditional probability of buying $Y$ given $X$ was bought:
+  $$\text{conf}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X)}$$
+  *Trap:* If $Y$ is a bestseller bought by almost everyone (e.g., a shopping bag), confidence will be high even if $X$ and $Y$ are unrelated.
+- **Lift:** Corrects confidence by dividing by $Y$'s baseline popularity:
+  $$\text{lift}(X \Rightarrow Y) = \frac{\text{supp}(X \cup Y)}{\text{supp}(X) \cdot \text{supp}(Y)}$$
+  $\text{lift} = 1$ means independence; $\text{lift} > 1$ indicates genuine positive co-occurrence.
+
+### 2.2 Apriori vs. FP-Growth
+Testing every possible combination of 200 products ($2^{200}$) is computationally impossible. Both algorithms prune the search space using the **downward-closure principle**: *if an itemset is rare, any larger itemset containing it must also be rare.*
+- **Apriori** works level-by-level (1-itemsets $\to$ 2-itemsets $\to$ 3-itemsets), generating candidate pairs and scanning the basket matrix repeatedly.
+- **FP-Growth** avoids candidate generation altogether: it compresses all baskets into a compact prefix tree (**FP-Tree**) in two passes and mines frequent patterns recursively, making it dramatically faster on dense retail data.
 
 ---
 

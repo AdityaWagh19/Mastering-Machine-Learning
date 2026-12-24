@@ -16,13 +16,26 @@ End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophe
 
 ## 2. Theoretical Foundations
 
-- **Stationarity & ADF Test:** Classical linear time-series models require weak stationarity (constant mean, variance, and lag-dependent autocovariance). The **Augmented Dickey-Fuller (ADF)** test evaluates the null hypothesis of a unit root (non-stationarity).
-- **ARIMA$(p, d, q)$:** Combines $d$-order differencing ($\Delta^d y_t$) with $p$ autoregressive (AR) lags and $q$ moving-average (MA) error terms:
-  $$\Phi_p(B)(1 - B)^d y_t = \Theta_q(B)\varepsilon_t$$
-- **SARIMA$(p, d, q)(P, D, Q)_s$:** Adds seasonal differencing and seasonal AR/MA polynomials at period $s = 7$ to capture recurring weekday vs. weekend electricity demand cycles.
-- **Prophet (Generalized Additive Model):** Decomposes the series into trend, Fourier seasonality, and holiday components:
-  $$y(t) = g(t) + s(t) + h(t) + \varepsilon_t$$
-  where $s(t) = \sum_{n=1}^N \left(a_n \cos\frac{2\pi n t}{P} + b_n \sin\frac{2\pi n t}{P}\right)$ captures multiple overlapping seasonalities (weekly + yearly) simultaneously.
+Unlike tabular data, time-series observations are **ordered and autocorrelated**—today's electricity demand depends on yesterday's demand, the day of the week, and the season. Random train/test splits would leak future values into the past, so we always use a **chronological split**.
+
+### 2.1 Stationarity & STL Decomposition
+A series is **stationary** if its mean, variance, and autocorrelation do not drift over time. We check this with the **Augmented Dickey–Fuller (ADF)** test and inspect **STL Decomposition**, which splits the series into:
+$$\text{Data} = \text{Trend} + \text{Seasonality} + \text{Remainder}$$
+
+### 2.2 ARIMA$(p, d, q)$
+ARIMA models a series after taking $d$ differences ($y_t - y_{t-1}$) to remove trend:
+- **AR ($p$):** Uses the past $p$ values to predict the current value.
+- **I ($d$):** Number of differencing steps needed for stationarity.
+- **MA ($q$):** Uses the past $q$ forecast errors (shocks) to correct the current prediction.
+Because standard ARIMA has no seasonal memory, it tends to flatten out over multi-week horizons.
+
+### 2.3 SARIMA$(p, d, q)(P, D, Q)_s$
+**Seasonal ARIMA** adds seasonal AR, differencing, and MA terms at period $s = 7$ days, allowing the model to explicitly remember that weekends have lower commercial power demand than weekdays.
+
+### 2.4 Prophet (Additive Decomposition)
+**Prophet** treats forecasting as a curve-fitting problem using a Generalized Additive Model:
+$$y(t) = g(t) + s(t) + h(t) + \varepsilon_t$$
+where $g(t)$ models piecewise-linear growth, $s(t)$ uses smooth Fourier sine/cosine terms to capture **multiple seasonalities at once** (weekly + yearly summer/winter peaks), and $h(t)$ accounts for holidays.
 
 ---
 

@@ -16,11 +16,18 @@ End-to-end unsupervised anomaly detection comparing **Isolation Forest** and **O
 
 ## 2. Theoretical Foundations
 
-- **Novelty / Semi-Supervised Anomaly Detection:** Detectors are trained *exclusively* on normal operational telemetry so they learn the healthy manifold without ever seeing failure labels.
-- **Isolation Forest:** Exploits the observation that anomalies are "few and different." By recursively partitioning data with random axis-aligned splits, anomalous points are isolated closer to the root of each tree, yielding shorter average path lengths $E[h(x)]$:
-  $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
-  where $c(n)$ is the average path length of an unsuccessful BST search. Scores $s \to 1$ indicate anomalies.
-- **One-Class SVM:** Maps healthy data into a high-dimensional RBF kernel space and finds a hyperplane separating the data from the origin with maximum margin, parameterized by $\nu \in (0, 1]$ (an upper bound on training outliers and lower bound on support vectors).
+In predictive maintenance, failures are rare, costly, and diverse—meaning we often cannot collect labeled examples of every possible fault. Instead, **unsupervised / novelty detection** learns what *healthy operation* looks like and flags deviations as anomalies.
+
+### 2.1 Remaining Useful Life (RUL) & Healthy Baseline Protocol
+Each engine runs from healthy state (`cycle = 1`) until failure (`max_cycle`). We define $\text{RUL} = \text{max\_cycle} - \text{cycle}$. By training detectors *only* on early-life cycles (`RUL > 100`) of engines 1–70, the models never see failure labels—they must detect emerging degradation on unseen engines 71–100 purely from sensor drift.
+
+### 2.2 Isolation Forest
+Most algorithms try to profile normal points first. **Isolation Forest** flips the idea: anomalies are "few and different," so they are much easier to isolate. It builds random binary trees by picking a random sensor and a random split value. Normal points sit in dense clusters and require many splits to isolate, whereas degraded readings sit far from the cluster and are isolated near the root (short path length $E[h(x)]$). The anomaly score is:
+$$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+Values close to $1$ indicate strong anomalies; values below $0.5$ indicate normal behavior.
+
+### 2.3 One-Class SVM
+**One-Class SVM** maps healthy telemetry into an RBF kernel space and learns the tightest boundary enclosing the normal data. The hyperparameter $\nu \in (0, 1]$ acts as an upper bound on the fraction of training points allowed outside the boundary (outliers). Any future cycle falling outside that learned envelope receives a negative decision score.
 
 ---
 

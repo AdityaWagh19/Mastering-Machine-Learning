@@ -17,27 +17,30 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
 
 ## 2. Theoretical Foundations
 
-### 2.1 Rubin's Missing-Data Taxonomy & Informative Missingness
-Missing values arise from three distinct statistical mechanisms:
-- **MCAR (Missing Completely at Random):** $P(M \mid X_{\text{obs}}, X_{\text{miss}}) = P(M)$. Dropping or simple-imputing introduces no bias (e.g., occasional missing `children` count $\rightarrow 0$).
-- **MAR (Missing at Random):** $P(M \mid X_{\text{obs}}, X_{\text{miss}}) = P(M \mid X_{\text{obs}})$. Multivariate or group-conditional imputation can recover the conditional distribution.
-- **MNAR / Informative Missingness:** The missingness indicator $M$ itself carries predictive signal about the target. In hotel reservation systems, `NULL` in `agent` or `company` denotes a direct booking rather than a travel-agency or corporate reservation. Materializing binary flags (`has_agent`, `has_company`) *prior* to imputation preserves this structural signal.
+In applied machine learning, model performance is often bounded more by **data quality and experimental hygiene** than by algorithm choice. This module covers four foundational principles of tabular data preparation:
+
+### 2.1 Understanding Missing Data (Rubin's Taxonomy)
+Before filling in blank cells, we ask *why* a value is missing:
+- **MCAR (Missing Completely at Random):** The missingness has no relationship with any data—observed or unobserved (for example, a rare clerical omission in `children`). Simple imputation (such as `0` or the median) is safe.
+- **MAR (Missing at Random):** The missingness can be explained by other observed columns (for example, `reviews_per_month` is missing when `number_of_reviews == 0`).
+- **MNAR / Informative Missingness:** The fact that a value is missing is itself a meaningful signal. In hotel booking logs, a `NULL` in `agent` or `company` means the customer booked directly rather than through a travel agency or corporate account. If we blindly impute `0`, the model loses the distinction between "no agent" and an ID. Creating binary indicator flags (`has_agent`, `has_company`) *before* imputation preserves that information.
 
 ### 2.2 Target Leakage & Splitting Order
-**Target leakage** occurs when features unavailable at inference time—or statistics computed across the full dataset—enter training.
-- **Feature Leakage:** `reservation_status` (`Canceled`, `Check-Out`, `No-Show`) and `reservation_status_date` are recorded *after* the outcome occurs; including them yields near-perfect offline scores that fail completely in production.
-- **Preprocessing Leakage:** Fitting scalers, imputers, rare-category vocabularies, or resamplers *before* `train_test_split` leaks test-set moments and synthetic neighbors into training folds. All transformers must fit strictly on $\mathcal{D}_{\text{train}}$.
+**Target leakage** happens when information from the future—or statistics from the test set—sneaks into training:
+- **Post-Outcome Leakage:** Columns like `reservation_status` (`Canceled`, `Check-Out`) are recorded *after* the guest arrives or cancels. Keeping them produces near-100% accuracy in notebooks that collapses completely in production.
+- **Preprocessing Leakage:** If you compute a scaler's mean/IQR, a rare-category list, or synthetic SMOTE points on the entire dataset before splitting, knowledge of the test distribution leaks into training. **Golden rule:** split first, then `fit` every transformer strictly on `X_train`.
 
-### 2.3 Robust Scaling
-When features contain heavy-tailed outliers (e.g., `lead_time`, `adr`), standard $z$-score normalization ($\mu, \sigma$) is distorted by extreme values. **Robust Scaling** centers by the median $Q_2$ and scales by the interquartile range:
+### 2.3 Robust Scaling vs. Standard Scaling
+Standard scaling ($z = \frac{x - \mu}{\sigma}$) is sensitive to extreme outliers because a single erroneous value (such as `adr = 5400`) inflates $\mu$ and $\sigma$, squashing normal observations into a narrow band. **Robust Scaling** uses order statistics—the median ($Q_2$) and interquartile range ($Q_3 - Q_1$):
 $$x_{\text{scaled}} = \frac{x - Q_2(x)}{Q_3(x) - Q_1(x)}$$
+This keeps typical bookings well-spaced even when heavy tails exist.
 
-### 2.4 Leakage-Free Class Imbalance Handling
-Under class skew, accuracy is dominated by the majority class. **Precision-Recall AUC (PR-AUC)** is preferred over ROC-AUC because it evaluates precision directly against recall on the minority positive class.
-- **Class Weighting:** Reweights the binary cross-entropy loss by inverse class frequency $w_c = \frac{N}{2 N_c}$.
-- **SMOTE (Synthetic Minority Over-sampling Technique):** Synthesizes new minority examples along the line segment between $x_i$ and a $k$-nearest minority neighbor $x_{\text{nn}}$:
-  $$x_{\text{new}} = x_i + \lambda (x_{\text{nn}} - x_i), \quad \lambda \sim \mathcal{U}(0, 1)$$
-  Wrapping SMOTE inside `imblearn.pipeline.Pipeline` guarantees synthetic points are generated *only* from training folds.
+### 2.4 Class Imbalance & Leakage-Free Resampling
+When one class is rarer than the other, standard accuracy rewards predicting the majority class. Instead, we track **PR-AUC** (Precision–Recall Area Under Curve) and **Balanced Accuracy**, which directly measure how well the model catches the minority class without raising excessive false alarms.
+- **Class Weighting:** Penalizes mistakes on the minority class more heavily during training without altering the data.
+- **SMOTE (Synthetic Minority Over-sampling Technique):** Creates new minority examples by interpolating between an existing minority point $x_i$ and one of its $k$-nearest minority neighbors $x_{\text{nn}}$:
+  $$x_{\text{new}} = x_i + \lambda(x_{\text{nn}} - x_i), \quad \lambda \in [0, 1]$$
+  Wrapping SMOTE inside `imblearn.pipeline.Pipeline` ensures synthetic samples are only ever created from training folds.
 
 ---
 
@@ -57,4 +60,4 @@ flowchart TD
 
 ## 4. Setup & Execution
 
-Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom (installs dependencies via `requirements.txt` if running locally).
+Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.

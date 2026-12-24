@@ -16,13 +16,24 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 
 ## 2. Theoretical Foundations
 
-- **Logistic Regression (Linear Discriminative):** Models log-odds as a linear function $\ln\frac{P(y=1\mid x)}{P(y=0\mid x)} = w^T x + b$, trained via convex cross-entropy minimization. Well-calibrated probabilities and interpretable log-odds weights.
-- **K-Nearest Neighbors (Non-Parametric Instance-Based):** Classifies $x$ by distance-weighted majority vote among its $k$ closest training points in $\mathbb{R}^d$. Makes no global parametric assumption, but degrades in high dimensions (curse of dimensionality) and requires feature scaling.
-- **Gaussian Naive Bayes (Generative Probabilistic):** Applies Bayes' theorem under the conditional independence assumption:
-  $$P(y \mid x) \propto P(y) \prod_{j=1}^d \mathcal{N}(x_j \mid \mu_{j,y}, \sigma^2_{j,y})$$
-  Extremely fast with small sample sizes, though correlated HR features violate independence.
-- **Support Vector Machine with RBF Kernel (Maximum-Margin):** Finds the separating hyperplane maximizing the margin in a reproducing kernel Hilbert space induced by $K(x, x') = \exp(-\gamma \|x - x'\|^2)$, balancing margin width against slack violations via $C$.
-- **Decision Tree (CART):** Recursively partitions feature space with axis-aligned splits minimizing **Gini impurity** $G(t) = 1 - \sum_{k} p_k^2$. Interpretable and scale-invariant, but prone to high variance without `max_depth` constraints.
+Different classification families make fundamentally different assumptions about how classes are separated in feature space:
+
+### 2.1 Logistic Regression (Linear Discriminative)
+Models the probability of the positive class by passing a linear combination of features through the sigmoid function:
+$$P(y=1 \mid x) = \frac{1}{1 + e^{-(w^T x + b)}}$$
+Trained by minimizing binary cross-entropy, it produces well-calibrated probabilities and directly interpretable weights, but can only learn linear decision boundaries unless features are engineered.
+
+### 2.2 K-Nearest Neighbors (Non-Parametric, Instance-Based)
+Makes no global assumption about data shape. To classify a new employee, KNN finds the $k$ closest training points (by Euclidean distance) and takes a distance-weighted vote. Because distances are dominated by whichever column has the largest numeric range (e.g., `MonthlyIncome` vs. `JobLevel`), **feature scaling is mandatory**. Performance also degrades as dimensionality grows (*curse of dimensionality*).
+
+### 2.3 Gaussian Naive Bayes (Generative Probabilistic)
+Uses Bayes' theorem to compute $P(y \mid x) \propto P(y)\prod_j P(x_j \mid y)$, assuming each feature follows a Gaussian distribution and that features are **conditionally independent** given the class. Even when independence is violated (e.g., `Age` and `TotalWorkingYears` are correlated), Naive Bayes often performs surprisingly well on small datasets and trains almost instantaneously.
+
+### 2.4 Support Vector Machine with RBF Kernel (Maximum Margin)
+Instead of merely separating classes, an SVM seeks the hyperplane with the **widest possible margin** between them. Using the **RBF (Radial Basis Function) kernel** $K(x, x') = \exp(-\gamma \|x - x'\|^2)$, it implicitly maps data into a higher-dimensional space to learn smooth, nonlinear boundaries. The hyperparameter $C$ controls the trade-off between a wide margin and fewer misclassifications.
+
+### 2.5 Decision Tree (Axis-Aligned Partitioning)
+Recursively splits data using threshold rules (e.g., `OverTime == Yes` and `MonthlyIncome < 3000`) chosen to maximize node purity via **Gini impurity** ($1 - \sum_k p_k^2$). Trees are scale-invariant and easy to explain, but deep unconstrained trees easily memorize training noise—requiring `max_depth` regularization.
 
 ---
 
