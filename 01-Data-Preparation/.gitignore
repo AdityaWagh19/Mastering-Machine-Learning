@@ -1,0 +1,15 @@
+# Virtual environments
+.venv/
+venv/
+
+# Raw & processed datasets (downloaded via Kaggle CLI)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+data/processed/*.parquet
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
