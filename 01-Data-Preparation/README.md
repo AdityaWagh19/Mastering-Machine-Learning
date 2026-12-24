@@ -85,3 +85,15 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Missing-Data Mechanisms** | Describes *why* values are absent in a dataset so imputation does not introduce bias. | **MCAR** (purely random), **MAR** (depends on observed features), **MNAR** (informative missingness—*preserved via `has_agent`/`has_company` flags*). |
+| **Feature Scaling** | Rescales numeric features to comparable ranges so large-magnitude columns do not dominate optimization or distances. | **StandardScaler** (mean/std), **MinMaxScaler** (`[0, 1]`), **RobustScaler** (median/IQR—*used here for outlier resistance*). |
+| **Categorical Encoding** | Converts text categories into numeric columns that models can process mathematically. | **Ordinal/Label** (ordered integers), **Target** (mean target per category), **One-Hot** (binary indicator columns—*used here for nominal categories*). |
+| **Data Splitting** | Partitions data into separate train and test subsets to measure out-of-sample generalization. | **Random**, **Group** (by entity), **Chronological** (time), **Stratified** (preserves class ratios—*used here*). |
+| **Data Leakage** | Occurs when future outcomes or test-set statistics enter training, inflating offline metrics artificially. | **Target Leakage** (post-outcome `reservation_status*` dropped) & **Preprocessing Leakage** (avoided via train-only `fit` and `imblearn` Pipeline). |
+| **Imbalanced Evaluation Metrics** | Measures minority-class detection accurately when one class is much rarer than the other. | **Accuracy** (misleading under skew), **F1-Score**, **ROC-AUC**, **Balanced Accuracy**, **PR-AUC** (*primary metric here*). |

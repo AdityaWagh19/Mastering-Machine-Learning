@@ -71,3 +71,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Time-Series Components** | Breaks sequential observations into interpretable structural patterns over time. | **Trend** (long-term direction), **Seasonality** (fixed-period cycles), **Cyclicality** (irregular multi-year swings), **Remainder** (noise). |
+| **Stationarity & Unit-Root Testing** | Stationarity means statistical properties (mean, variance) stay constant over time, which ARIMA/SARIMA require. | **ADF Test** (tests for unit-root non-stationarity), **Differencing ($d$)** ($y_t - y_{t-1}$), **Backshift Operator ($B$)**. |
+| **Series Decomposition** | Separates a series into trend, seasonal, and residual components for diagnostics or forecasting. | **Additive** ($T + S + R$), **Multiplicative** ($T \times S \times R$), **STL** (LOESS-based—*used here*), **Fourier Series** (*used in Prophet*). |
+| **Forecasting Splits & Metrics** | Evaluates future predictions without leaking future data into past training windows. | **Chronological Split** (*final 90 days held out*), **Resampling** (hourly $\to$ daily mean), **RMSE / MAE / MAPE** (% error). |

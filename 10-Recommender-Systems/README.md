@@ -63,3 +63,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Feedback Types** | Distinguishes how users express preference in interaction logs. | **Explicit** (1–10 star ratings—*used here*), **Implicit** (clicks, views, `-1` watched without rating—*filtered out*). |
+| **Text Vectorization** | Converts item metadata (genres, format) into numeric vectors for content similarity. | **Bag-of-Words** (raw counts), **TF-IDF** (down-weights common tags—*used here*), **Dense Embeddings**. |
+| **Similarity Metrics** | Measures closeness between item metadata vectors or user preference profiles. | **Cosine Similarity** (angle, length-invariant—*used here*), **Pearson Correlation**, **Euclidean Distance**. |
+| **Matrix Factorization & Cold-Start** | Addresses $>99\%$ sparse rating matrices and new-user/new-item gaps. | **Cold-Start** (solved via TF-IDF), **Filter Bubble** (over-similar recs), **User Mean-Centering** ($r_{ui} - \mu_u$), **Latent Factors & SVD** (*used here*). |

@@ -71,3 +71,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Matrix Decomposition Foundations** | Factors high-dimensional data or covariance matrices into orthogonal directions ranked by information content. | **Covariance Matrix** ($\frac{1}{n}X^T X$), **Eigendecomposition**, **SVD** (*used by PCA for variance preservation*). |
+| **Scatter Matrices & Fisher Criterion** | Measures how tightly each class clusters ($S_W$) relative to how far apart class centers sit ($S_B$). | **Within-Class Scatter ($S_W$)**, **Between-Class Scatter ($S_B$)**, **Fisher Ratio** ($S_B / S_W$—*maximized by LDA*). |
+| **Manifold & Divergence Concepts** | Preserves local neighborhood structure when projecting curved high-dimensional manifolds into 2D. | **Gaussian vs. Student-$t$ Kernel** (heavy tails prevent **Crowding Problem**), **KL Divergence** (measures distribution mismatch in **t-SNE**). |
+| **Subject-Disjoint Splitting** | Separates train and test sets by individual person/subject rather than random rows. | Prevents **identity leakage** (model memorizing a user's walking gait instead of generalizable activity patterns). |

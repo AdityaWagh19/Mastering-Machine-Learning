@@ -67,3 +67,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Detection Paradigms** | Defines what label information is available when learning normal vs. faulty behavior. | **Supervised** (needs fault labels), **Unsupervised** (mixed unlabeled data), **Semi-Supervised / Novelty** (trained on healthy data only—*used here*). |
+| **Tree Isolation Concepts** | Quantifies how easily a point is separated from the bulk of normal data by random splits. | **Path Length $h(x)$** (shorter = more anomalous), **Contamination Rate** (expected outlier fraction—set to `0.05`). |
+| **Margin & Support Vectors ($\nu$)** | Defines a boundary enclosing normal observations in kernel space. | **Support Vectors** (boundary points), **$\nu$ Parameter** (upper bound on training outliers & lower bound on support vectors in One-Class SVM). |
+| **Prognostics & Signal Cleaning** | Domain-specific concepts for tracking equipment wear over time. | **Remaining Useful Life (RUL)** (cycles remaining before failure), **Zero-Variance Filtering** (drops constant sensors). |

@@ -81,3 +81,14 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Distance Metrics in Clustering** | Defines similarity between unlabeled points; requires standardized features so large scales do not dominate. | **Euclidean** (straight-line—*used here after `StandardScaler`*), **Manhattan** ($L_1$), **Cosine** (angle/direction). |
+| **Linkage Criteria** | Determines how distance between two clusters is measured during hierarchical merging. | **Single** (nearest pair), **Complete** (farthest pair), **Average**, **Ward** (minimum variance increase—*used here*). |
+| **Expectation–Maximization (EM)** | Iterative two-step optimization (assign soft probabilities, then update parameters) used to fit probabilistic latent models. | **E-Step** (responsibilities $\gamma_{ik}$), **M-Step** (update $\pi_k, \mu_k, \Sigma_k$ in **GMM**). |
+| **GMM Covariance Types** | Controls the geometric shape and orientation allowed for Gaussian clusters. | **Spherical** (circles), **Diagonal** (axis-aligned ellipses), **Tied** (shared shape), **Full** (arbitrary ellipses—*used here*). |
+| **Internal Validation Indices** | Evaluates cluster compactness and separation without ground-truth labels. | **Inertia / Elbow** (WCSS), **Silhouette** ($\in [-1, 1]$, higher better), **Davies–Bouldin** (lower better), **Calinski–Harabasz** (higher better). |

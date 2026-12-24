@@ -77,3 +77,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Ensemble Paradigms** | Combines multiple base models to achieve lower error than any single learner. | **Bagging** (parallel bootstrap averaging—*Random Forest*), **Boosting** (sequential error correction—*AdaBoost, GBM, XGBoost*), **Stacking** (meta-learner). |
+| **Tree Categorical Encoding** | Converts string categories into numbers compatible with tree splits without exploding feature count. | **One-Hot** (many sparse columns), **Frequency**, **Ordinal** (integer codes—*used here for compact tree splits*). |
+| **Boosting Loss & Gradients** | Defines how sequential trees measure and correct errors from prior iterations. | **Exponential Loss** (AdaBoost), **Pseudo-Residuals** (1st-order negative gradients in GBM), **Hessian** (2nd-order curvature in XGBoost). |
+| **Regularization & Sampling Controls** | Prevents boosted trees from memorizing training noise or overfitting majority classes. | **Shrinkage (`learning_rate`)**, **Row/Column Subsampling** (`subsample`, `colsample_bytree`), **Class Weighting** (`scale_pos_weight`—*used here*). |

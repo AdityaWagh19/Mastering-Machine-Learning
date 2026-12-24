@@ -82,3 +82,15 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Kernels (Kernel Trick)** | Implicitly maps non-separable data into a higher-dimensional space where a linear boundary works, without computing coordinates directly. | **Linear**, **Polynomial**, **Sigmoid**, **RBF / Gaussian** (measures local radial similarity via $\gamma$—*used in SVM*). |
+| **Link & Activation Functions** | Maps unbounded linear scores $w^T x + b$ into valid class probabilities in $[0, 1]$. | **Logit** (log-odds), **Sigmoid** (binary probability—*used in Logistic Regression*), **Softmax** (multi-class). |
+| **Impurity Criteria** | Measures how mixed the classes are inside a tree node to choose the best split threshold. | **Gini Impurity** ($1 - \sum p_k^2$—*used in CART Decision Tree*), **Entropy / Information Gain** ($-\sum p_k \log p_k$). |
+| **Probability Calibration** | Adjusts raw model scores so predicted probabilities match true empirical frequencies. | **Platt Scaling** (logistic fit—*used in `SVC(probability=True)`*), **Isotonic Regression** (non-parametric). |
+| **Classification Diagnostics** | Visualizes trade-offs between false positives and false negatives across decision thresholds. | **Confusion Matrix** (TP/FP/TN/FN counts), **ROC Curve** (TPR vs. FPR), **PR Curve** (Precision vs. Recall). |
+| **Curse of Dimensionality** | As feature count $d$ grows, data becomes sparse and pairwise distances lose contrast, hurting distance-based models like KNN. | Mitigated by **feature scaling**, **regularization**, or **dimensionality reduction**. |

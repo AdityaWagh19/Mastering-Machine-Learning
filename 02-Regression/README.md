@@ -91,3 +91,15 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Distance Metrics** | Quantifies spatial or vector separation between two points for feature engineering or similarity. | **Euclidean** (straight-line), **Manhattan** (grid/L1), **Cosine** (angle), **Haversine** (great-circle km on Earth—*used here for lat/lon*). |
+| **Target Transformations** | Applies a monotonic function to skewed targets to stabilize variance and reduce outlier influence. | **`log1p`** ($\ln(1+y)$—*used here for right-skewed prices*), **Box-Cox** (positive data), **Yeo-Johnson** (any real values). |
+| **Regularization Penalties** | Adds a coefficient-size penalty to loss functions to prevent overfitting and handle correlated predictors. | **$L_1$ (Lasso)** (sparse feature selection), **$L_2$ (Ridge)** (shrinks weights smoothly), **Elastic Net** ($L_1 + L_2$—*all three compared*). |
+| **Regression Error Metrics** | Quantifies how far continuous predictions $\hat{y}$ deviate from true values $y$. | **MSE / RMSE** (penalizes large errors), **MAE** (robust average error), **$R^2$** (fraction of variance explained—*all reported*). |
+| **Multicollinearity & Heteroscedasticity** | Multicollinearity means predictors are strongly correlated (unstable weights); heteroscedasticity means error variance changes across target levels. | Mitigated via **Ridge/ElasticNet** (collinearity) and **`log1p` target transform** (heteroscedasticity). |
+| **Cross-Validation (`CV`)** | Splits training data into $k$ folds to tune hyperparameters reliably without touching the test set. | **$k$-Fold CV**, **Stratified $k$-Fold**, **Built-in CV** (`RidgeCV`, `LassoCV`, `ElasticNetCV`—*used here*). |

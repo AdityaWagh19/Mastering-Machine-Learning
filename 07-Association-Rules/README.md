@@ -67,3 +67,13 @@ flowchart LR
 ## 5. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+---
+
+## 6. Key Terms & Concepts
+
+| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
+| :--- | :--- | :--- |
+| **Transaction Representations** | Formats purchase logs so frequent itemset algorithms can count co-occurrences efficiently. | **Transaction List** (variable-length item lists), **Binary Incidence Matrix** (one-hot `Invoice × Product` table—*used here*). |
+| **Rule Quality Metrics** | Separates meaningful product affinities from random coincidences or universally popular items. | **Support** (joint frequency), **Confidence** ($P(Y \mid X)$), **Lift** (co-occurrence above chance—*primary filter here*), **Conviction**. |
+| **Downward-Closure (Anti-Monotonicity)** | Fundamental pruning law: if an itemset is infrequent, every larger itemset containing it must also be infrequent. | Eliminates exponential $2^{|\mathcal{I}|}$ search branches in both **Apriori** and **FP-Growth**. |
+| **Pattern Mining Structures** | Data structures used to count frequent itemsets without scanning raw logs repeatedly. | **Candidate Generation** (level-wise pairs in Apriori) vs. **FP-Tree & Conditional Pattern Base** (compressed prefix tree in FP-Growth). |
