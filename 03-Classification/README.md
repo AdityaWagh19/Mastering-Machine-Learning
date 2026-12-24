@@ -16,6 +16,9 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Classification** is a supervised learning task that assigns each observation $x \in \mathbb{R}^p$ to a discrete category $y \in \{0, 1, \dots, C-1\}$ by learning decision boundaries or class-conditional probabilities $P(y \mid x)$. When classes are imbalanced, raw accuracy can be misleading, so performance is evaluated using **Precision**, **Recall**, **F1-Score**, **ROC-AUC** (ranking across thresholds), and **PR-AUC** (precision–recall trade-off on the minority class).
+
 ### 2.1 Logistic Regression
 - **How it works:** Passes a linear score $w^T x + b$ through the sigmoid function $\sigma(z) = \frac{1}{1 + e^{-z}}$ to output calibrated class probabilities, trained by minimizing binary cross-entropy.
 - **Advantages:** Fast, convex (global optimum), well-calibrated probabilities, and interpretable log-odds weights; supports `class_weight='balanced'`.

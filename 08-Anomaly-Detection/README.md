@@ -16,6 +16,9 @@ End-to-end unsupervised anomaly detection comparing **Isolation Forest** and **O
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Anomaly detection** identifies rare observations that deviate significantly from normal system behavior. Because real-world failures are scarce and diverse, **unsupervised / novelty detection** trains exclusively on healthy operational data to model the normal manifold and assigns continuous anomaly scores to new observations without requiring labeled fault examples during training.
+
 ### 2.1 Novelty Detection Protocol (Healthy-Only Training)
 - **How it works:** Detectors are trained *only* on early-life cycles (`RUL > 100`) where engines operate normally, then scored on unseen engines across their entire life toward failure (`RUL <= 30`).
 - **Advantages:** Requires zero failure labels during training and generalizes to previously unseen fault modes.

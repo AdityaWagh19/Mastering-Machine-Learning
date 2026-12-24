@@ -15,6 +15,9 @@ End-to-end unsupervised clustering comparison on the **Spotify Tracks Dataset** 
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Clustering** is an unsupervised learning paradigm that groups observations into coherent clusters without using ground-truth labels, maximizing intra-cluster similarity while minimizing inter-cluster similarity. Because similarity depends on geometry or density, feature standardization is critical. Clustering methods span **centroid-based** partitioning, **hierarchical** dendrograms, **density-based** discovery, and **probabilistic mixture** models.
+
 Because clustering is unsupervised, **feature standardization** ($\mu=0, \sigma=1$) is required before distance computation so wide-range features (`tempo`) do not dominate bounded ones (`danceability`).
 
 ### 2.1 K-Means

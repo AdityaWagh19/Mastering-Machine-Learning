@@ -16,6 +16,9 @@ End-to-end linear, supervised, and manifold dimensionality reduction on **Human 
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Dimensionality reduction** maps high-dimensional data $X \in \mathbb{R}^{n \times p}$ into a compact representation $Z \in \mathbb{R}^{n \times k}$ ($k \ll p$) while preserving essential structure. Reducing dimensions mitigates the **curse of dimensionality**, removes redundant collinearity, speeds up downstream training, and enables 2D/3D visual inspection via unsupervised linear projections, supervised discriminant projections, or nonlinear manifold embeddings.
+
 High-dimensional datasets suffer from the **curse of dimensionality**: correlated features inflate model variance and distance metrics lose contrast.
 
 ### 2.1 Principal Component Analysis (PCA)

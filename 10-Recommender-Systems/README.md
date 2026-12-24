@@ -16,6 +16,9 @@ End-to-end recommender system combining **Content-Based Filtering (TF-IDF)** and
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Recommender systems** predict user preferences over large item catalogs from sparse interaction histories and item metadata. Modern systems typically combine **content-based filtering** (matching item attributes to handle new-item cold-start) with **collaborative filtering** (factorizing user–item interactions to uncover shared latent tastes).
+
 ### 2.1 Content-Based Filtering (TF-IDF + Cosine Similarity)
 - **How it works:** Converts item metadata (genres, format) into **TF-IDF** vectors (up-weighting specific tags like `Mecha` and down-weighting common ones like `Comedy`) and ranks items by normalized inner product:
   $$\text{sim}(i, j) = \frac{v_i \cdot v_j}{\|v_i\|_2 \|v_j\|_2}$$

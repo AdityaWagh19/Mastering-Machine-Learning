@@ -16,6 +16,9 @@ End-to-end time-series forecasting comparing **ARIMA**, **SARIMA**, and **Prophe
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Time-series forecasting** models sequentially ordered observations $y_1, y_2, \dots, y_T$ to predict future values from historical dynamics. Unlike standard tabular problems, observations are autocorrelated and non-exchangeable, requiring **chronological train/test splits** and explicit modeling of **trend**, **seasonality**, and **stationarity**.
+
 Time-series forecasting respects temporal order: we never shuffle observations randomly, and we test **stationarity** (ADF test) and **trend/seasonal structure** (STL decomposition) before modeling.
 
 ### 2.1 ARIMA$(p, d, q)$

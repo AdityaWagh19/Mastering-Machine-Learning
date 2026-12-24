@@ -17,6 +17,9 @@ End-to-end linear, polynomial, and regularized regression benchmark on **New Yor
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Regression** is a supervised learning paradigm for predicting a continuous numerical target $y \in \mathbb{R}$ from input features $X \in \mathbb{R}^{n \times p}$ by estimating $y = f(X) + \varepsilon$, where $\varepsilon$ is irreducible noise. Models are evaluated on residual error metrics such as **RMSE** (penalizes large errors), **MAE** (robust median-like error), and **$R^2$** (fraction of target variance explained). Choosing among linear, polynomial, and regularized estimators centers on the **bias–variance trade-off**: balancing underfitting against overfitting to correlated predictors.
+
 ### 2.1 Log-Target Transformation (`log1p(price)`)
 - **How it works:** Transforms $y \to \ln(1 + y)$ before training and inverts predictions via $\exp(\hat{y}) - 1$.
 - **Advantages:** Compresses heavy right skew, stabilizes error variance (homoscedasticity), and ensures predicted prices never go negative after inversion.

@@ -16,6 +16,9 @@ End-to-end bagging and boosting benchmark on **Lending Club Loan Data** (80,000-
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Ensemble learning** combines multiple base models (typically decision trees) into a single predictor that achieves lower generalization error than any individual tree. Because single trees have low bias but high variance, ensembles improve accuracy through two complementary mechanisms: **bagging** (training trees in parallel on bootstrap samples to average out variance) and **boosting** (training trees sequentially so each new tree corrects the errors of the previous ensemble to reduce bias).
+
 ### 2.1 Random Forest (Bagging + Feature Subsampling)
 - **How it works:** Trains $B$ deep decision trees independently on bootstrap resamples, restricting each split to a random subset of $m \approx \sqrt{p}$ features so dominant predictors don't make every tree identical. Predictions are averaged.
 - **Advantages:** Dramatically reduces variance without increasing bias, handles missing/unscaled tabular features well, naturally parallelizable, and hard to overfit.

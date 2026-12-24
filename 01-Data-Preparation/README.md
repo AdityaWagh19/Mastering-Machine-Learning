@@ -17,6 +17,9 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Data preparation** is the process of transforming raw, messy operational records into a clean, leakage-free numerical representation suitable for statistical learning. Real-world datasets routinely contain missing entries, duplicate logs, measurement errors, skewed scales, and imbalanced target classes. Sound data preparation ensures that every transformation—imputation, encoding, scaling, and resampling—is learned strictly from the training distribution so evaluation metrics remain an honest estimate of generalization.
+
 ### 2.1 Missing Data Handling & Informative Missingness
 - **How it works:** Missingness is classified under Rubin's taxonomy as **MCAR** (completely random, e.g., `children`), **MAR** (explained by other columns), or **MNAR / Informative** (missingness itself carries signal—e.g., `NULL` in `agent`/`company` means a direct booking). We materialize binary flags (`has_agent`, `has_company`) *before* imputing `0`.
 - **Advantages:** Preserves structural business signal instead of silently conflating "missing" with a real ID; prevents row deletion bias.

@@ -16,6 +16,9 @@ End-to-end frequent itemset mining and association rule discovery comparing **Ap
 
 ## 2. Theoretical Foundations
 
+### 2.0 Overview
+**Association rule mining** is an unsupervised pattern-discovery technique for identifying frequent co-occurrences and conditional relationships ($X \Rightarrow Y$) in transactional databases. Rather than predicting a single target column, it discovers actionable product bundles and cross-sell affinities by filtering itemsets on **Support**, **Confidence**, and **Lift**.
+
 ### 2.1 Rule Evaluation Metrics
 For an implication $X \Rightarrow Y$ (where $X \cap Y = \emptyset$):
 - **Support:** $\text{supp}(X) = P(X)$ — fraction of baskets containing $X$. Filters out rare coincidences.
