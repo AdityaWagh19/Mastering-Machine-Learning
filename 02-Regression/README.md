@@ -95,11 +95,68 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Distance Metrics** | Quantifies spatial or vector separation between two points for feature engineering or similarity. | **Euclidean** (straight-line), **Manhattan** (grid/L1), **Cosine** (angle), **Haversine** (great-circle km on Earth—*used here for lat/lon*). |
-| **Target Transformations** | Applies a monotonic function to skewed targets to stabilize variance and reduce outlier influence. | **`log1p`** ($\ln(1+y)$—*used here for right-skewed prices*), **Box-Cox** (positive data), **Yeo-Johnson** (any real values). |
-| **Regularization Penalties** | Adds a coefficient-size penalty to loss functions to prevent overfitting and handle correlated predictors. | **$L_1$ (Lasso)** (sparse feature selection), **$L_2$ (Ridge)** (shrinks weights smoothly), **Elastic Net** ($L_1 + L_2$—*all three compared*). |
-| **Regression Error Metrics** | Quantifies how far continuous predictions $\hat{y}$ deviate from true values $y$. | **MSE / RMSE** (penalizes large errors), **MAE** (robust average error), **$R^2$** (fraction of variance explained—*all reported*). |
-| **Multicollinearity & Heteroscedasticity** | Multicollinearity means predictors are strongly correlated (unstable weights); heteroscedasticity means error variance changes across target levels. | Mitigated via **Ridge/ElasticNet** (collinearity) and **`log1p` target transform** (heteroscedasticity). |
-| **Cross-Validation (`CV`)** | Splits training data into $k$ folds to tune hyperparameters reliably without touching the test set. | **$k$-Fold CV**, **Stratified $k$-Fold**, **Built-in CV** (`RidgeCV`, `LassoCV`, `ElasticNetCV`—*used here*). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Distance Metrics</strong></td>
+      <td><strong>Euclidean</strong> (L₂)</td>
+      <td>Straight-line distance in flat space; distorts lat/lon degrees over Earth's surface.</td>
+    </tr>
+    <tr>
+      <td><strong>Manhattan</strong> (L₁)</td>
+      <td>Grid-aligned sum of absolute differences; approximates city blocks locally.</td>
+    </tr>
+    <tr>
+      <td><strong>Haversine</strong> <em>(used)</em></td>
+      <td>Great-circle distance in km on a sphere; accurate across NYC boroughs from Midtown.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Target Transformations</strong></td>
+      <td><strong><code>log1p</code></strong> <em>(used)</em></td>
+      <td>Computes ln(1 + y); compresses right-skewed prices and stabilizes variance.</td>
+    </tr>
+    <tr>
+      <td><strong>Box-Cox / Yeo-Johnson</strong></td>
+      <td>Power transforms that normalize skewed targets (Box-Cox requires y &gt; 0).</td>
+    </tr>
+    <tr>
+      <td><strong>Regularization Penalties</strong></td>
+      <td><strong>Elastic Net</strong> (L₁ + L₂)</td>
+      <td>Blends both penalties to combine sparsity with collinearity stability.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Regression Metrics</strong></td>
+      <td><strong>MSE / RMSE</strong></td>
+      <td>Penalizes large residual errors quadratically; RMSE is in target units.</td>
+    </tr>
+    <tr>
+      <td><strong>MAE</strong></td>
+      <td>Average absolute error; less sensitive to extreme price outliers than RMSE.</td>
+    </tr>
+    <tr>
+      <td><strong>R² (Coeff. of Determination)</strong></td>
+      <td>Fraction of target variance explained by the model (1 = perfect, 0 = mean baseline).</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Data Pathologies</strong></td>
+      <td><strong>Multicollinearity</strong></td>
+      <td>High correlation among predictors (e.g., polynomial terms), inflating coefficient variance.</td>
+    </tr>
+    <tr>
+      <td><strong>Heteroscedasticity</strong></td>
+      <td>Non-constant error variance across target levels; reduced by <code>log1p</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Cross-Validation</strong></td>
+      <td><strong>k-Fold / Built-in CV</strong> <em>(used)</em></td>
+      <td>Tunes α and <code>l1_ratio</code> (<code>RidgeCV</code>, <code>LassoCV</code>, <code>ElasticNetCV</code>) on training folds only.</td>
+    </tr>
+  </tbody>
+</table>

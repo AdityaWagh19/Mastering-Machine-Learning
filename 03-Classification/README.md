@@ -86,11 +86,72 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Kernels (Kernel Trick)** | Implicitly maps non-separable data into a higher-dimensional space where a linear boundary works, without computing coordinates directly. | **Linear**, **Polynomial**, **Sigmoid**, **RBF / Gaussian** (measures local radial similarity via $\gamma$—*used in SVM*). |
-| **Link & Activation Functions** | Maps unbounded linear scores $w^T x + b$ into valid class probabilities in $[0, 1]$. | **Logit** (log-odds), **Sigmoid** (binary probability—*used in Logistic Regression*), **Softmax** (multi-class). |
-| **Impurity Criteria** | Measures how mixed the classes are inside a tree node to choose the best split threshold. | **Gini Impurity** ($1 - \sum p_k^2$—*used in CART Decision Tree*), **Entropy / Information Gain** ($-\sum p_k \log p_k$). |
-| **Probability Calibration** | Adjusts raw model scores so predicted probabilities match true empirical frequencies. | **Platt Scaling** (logistic fit—*used in `SVC(probability=True)`*), **Isotonic Regression** (non-parametric). |
-| **Classification Diagnostics** | Visualizes trade-offs between false positives and false negatives across decision thresholds. | **Confusion Matrix** (TP/FP/TN/FN counts), **ROC Curve** (TPR vs. FPR), **PR Curve** (Precision vs. Recall). |
-| **Curse of Dimensionality** | As feature count $d$ grows, data becomes sparse and pairwise distances lose contrast, hurting distance-based models like KNN. | Mitigated by **feature scaling**, **regularization**, or **dimensionality reduction**. |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Kernels (Kernel Trick)</strong></td>
+      <td><strong>Linear Kernel</strong></td>
+      <td>Standard dot product x · x′; equivalent to a linear hyperplane.</td>
+    </tr>
+    <tr>
+      <td><strong>Polynomial Kernel</strong></td>
+      <td>Computes (x · x′ + c)ᵈ; models curved feature interactions of degree d.</td>
+    </tr>
+    <tr>
+      <td><strong>Sigmoid Kernel</strong></td>
+      <td>Uses tanh(α x · x′ + c); behaves similarly to a two-layer neural activation.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Probability Mappings</strong></td>
+      <td><strong>Logit</strong></td>
+      <td>Log-odds ln(p / (1 − p)); linearizes binary probability modeling.</td>
+    </tr>
+    <tr>
+      <td><strong>Sigmoid</strong> <em>(used)</em></td>
+      <td>Squashes linear scores into (0, 1) for binary classification.</td>
+    </tr>
+    <tr>
+      <td><strong>Softmax</strong></td>
+      <td>Generalizes sigmoid to C &gt; 2 mutually exclusive classes.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Impurity Criteria</strong></td>
+      <td><strong>Gini Impurity</strong> <em>(used in Tree)</em></td>
+      <td>Measures node class mix (1 − ∑ pₖ²); fast default for CART splits.</td>
+    </tr>
+    <tr>
+      <td><strong>Entropy / Info Gain</strong></td>
+      <td>Information-theoretic impurity (−∑ pₖ log pₖ); slightly slower due to logs.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Probability Calibration</strong></td>
+      <td><strong>Platt Scaling</strong> <em>(used in SVM)</em></td>
+      <td>Fits a logistic curve over raw decision scores (<code>probability=True</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Isotonic Regression</strong></td>
+      <td>Non-parametric monotonic calibration; needs more data than Platt scaling.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Evaluation Diagnostics</strong></td>
+      <td><strong>Confusion Matrix</strong></td>
+      <td>Table of TP, FP, TN, and FN counts at a chosen threshold.</td>
+    </tr>
+    <tr>
+      <td><strong>ROC Curve</strong></td>
+      <td>Plots True Positive Rate vs. False Positive Rate across all thresholds.</td>
+    </tr>
+    <tr>
+      <td><strong>Dimensionality Effect</strong></td>
+      <td><strong>Curse of Dimensionality</strong></td>
+      <td>High feature counts make Euclidean distances concentrate, degrading KNN without scaling.</td>
+    </tr>
+  </tbody>
+</table>

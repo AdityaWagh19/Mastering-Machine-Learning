@@ -75,9 +75,62 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Time-Series Components** | Breaks sequential observations into interpretable structural patterns over time. | **Trend** (long-term direction), **Seasonality** (fixed-period cycles), **Cyclicality** (irregular multi-year swings), **Remainder** (noise). |
-| **Stationarity & Unit-Root Testing** | Stationarity means statistical properties (mean, variance) stay constant over time, which ARIMA/SARIMA require. | **ADF Test** (tests for unit-root non-stationarity), **Differencing ($d$)** ($y_t - y_{t-1}$), **Backshift Operator ($B$)**. |
-| **Series Decomposition** | Separates a series into trend, seasonal, and residual components for diagnostics or forecasting. | **Additive** ($T + S + R$), **Multiplicative** ($T \times S \times R$), **STL** (LOESS-based—*used here*), **Fourier Series** (*used in Prophet*). |
-| **Forecasting Splits & Metrics** | Evaluates future predictions without leaking future data into past training windows. | **Chronological Split** (*final 90 days held out*), **Resampling** (hourly $\to$ daily mean), **RMSE / MAE / MAPE** (% error). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Time-Series Components</strong></td>
+      <td><strong>Trend</strong></td>
+      <td>Long-term upward or downward drift in electricity load.</td>
+    </tr>
+    <tr>
+      <td><strong>Seasonality</strong></td>
+      <td>Fixed-period repeating cycles (7-day weekly, 365-day yearly).</td>
+    </tr>
+    <tr>
+      <td><strong>Cyclicality & Remainder</strong></td>
+      <td>Multi-year economic swings (non-fixed period) and irregular random noise.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Stationarity Tools</strong></td>
+      <td><strong>Strict vs. Weak Stationarity</strong></td>
+      <td>Weak requires constant mean, variance, and lag-dependent autocovariance.</td>
+    </tr>
+    <tr>
+      <td><strong>ADF Unit-Root Test</strong> <em>(used)</em></td>
+      <td>Statistical hypothesis test checking whether differencing is needed.</td>
+    </tr>
+    <tr>
+      <td><strong>Differencing (d) & Backshift (B)</strong></td>
+      <td>Computes yₜ − yₜ₋₁ to remove trend (B yₜ = yₜ₋₁).</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Decomposition</strong></td>
+      <td><strong>Additive vs. Multiplicative</strong></td>
+      <td>Additive (T + S + R) fits constant seasonal amplitude; multiplicative (T × S × R) scales with trend.</td>
+    </tr>
+    <tr>
+      <td><strong>STL Decomposition</strong> <em>(used)</em></td>
+      <td>Robust LOESS-based decomposition for inspecting weekly seasonality.</td>
+    </tr>
+    <tr>
+      <td><strong>Fourier Series</strong> <em>(Prophet)</em></td>
+      <td>Sum of sines/cosines modeling multiple overlapping seasonalities smoothly.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Evaluation & Splits</strong></td>
+      <td><strong>Chronological Split</strong> <em>(used)</em></td>
+      <td>Holds out the final 90 days strictly in time order (no random shuffling).</td>
+    </tr>
+    <tr>
+      <td><strong>MAPE</strong></td>
+      <td>Mean Absolute Percentage Error; scale-free % forecast error alongside RMSE/MAE.</td>
+    </tr>
+  </tbody>
+</table>

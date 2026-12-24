@@ -75,9 +75,50 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Matrix Decomposition Foundations** | Factors high-dimensional data or covariance matrices into orthogonal directions ranked by information content. | **Covariance Matrix** ($\frac{1}{n}X^T X$), **Eigendecomposition**, **SVD** (*used by PCA for variance preservation*). |
-| **Scatter Matrices & Fisher Criterion** | Measures how tightly each class clusters ($S_W$) relative to how far apart class centers sit ($S_B$). | **Within-Class Scatter ($S_W$)**, **Between-Class Scatter ($S_B$)**, **Fisher Ratio** ($S_B / S_W$—*maximized by LDA*). |
-| **Manifold & Divergence Concepts** | Preserves local neighborhood structure when projecting curved high-dimensional manifolds into 2D. | **Gaussian vs. Student-$t$ Kernel** (heavy tails prevent **Crowding Problem**), **KL Divergence** (measures distribution mismatch in **t-SNE**). |
-| **Subject-Disjoint Splitting** | Separates train and test sets by individual person/subject rather than random rows. | Prevents **identity leakage** (model memorizing a user's walking gait instead of generalizable activity patterns). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2"><strong>Linear Algebra Tools</strong></td>
+      <td><strong>Covariance Matrix</strong></td>
+      <td>Captures pairwise linear variance across all 561 standardized sensors.</td>
+    </tr>
+    <tr>
+      <td><strong>Eigendecomposition / SVD</strong> <em>(PCA)</em></td>
+      <td>Extracts orthogonal axes ordered by explained variance ratio.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Supervised Projections</strong></td>
+      <td><strong>Within-Class Scatter (S_W)</strong></td>
+      <td>Measures spread of samples around their own activity class mean.</td>
+    </tr>
+    <tr>
+      <td><strong>Between-Class Scatter (S_B)</strong></td>
+      <td>Measures spread of class means around the global mean.</td>
+    </tr>
+    <tr>
+      <td><strong>Fisher Criterion</strong> <em>(LDA)</em></td>
+      <td>Maximizes det(Wᵀ S_B W) / det(Wᵀ S_W W) for maximum class separation.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Manifold Embedding</strong></td>
+      <td><strong>Student-<em>t</em> Kernel</strong> <em>(t-SNE 2D)</em></td>
+      <td>Heavy-tailed 2D distribution preventing the <strong>Crowding Problem</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>KL Divergence</strong></td>
+      <td>Asymmetric loss minimized by t-SNE to align 2D and high-D neighborhoods.</td>
+    </tr>
+    <tr>
+      <td><strong>Splitting Protocol</strong></td>
+      <td><strong>Subject-Disjoint Split</strong> <em>(used)</em></td>
+      <td>Keeps each participant strictly in <code>train.csv</code> or <code>test.csv</code> to avoid identity leakage.</td>
+    </tr>
+  </tbody>
+</table>

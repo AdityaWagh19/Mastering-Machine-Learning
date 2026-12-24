@@ -67,9 +67,63 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Feedback Types** | Distinguishes how users express preference in interaction logs. | **Explicit** (1–10 star ratings—*used here*), **Implicit** (clicks, views, `-1` watched without rating—*filtered out*). |
-| **Text Vectorization** | Converts item metadata (genres, format) into numeric vectors for content similarity. | **Bag-of-Words** (raw counts), **TF-IDF** (down-weights common tags—*used here*), **Dense Embeddings**. |
-| **Similarity Metrics** | Measures closeness between item metadata vectors or user preference profiles. | **Cosine Similarity** (angle, length-invariant—*used here*), **Pearson Correlation**, **Euclidean Distance**. |
-| **Matrix Factorization & Cold-Start** | Addresses $>99\%$ sparse rating matrices and new-user/new-item gaps. | **Cold-Start** (solved via TF-IDF), **Filter Bubble** (over-similar recs), **User Mean-Centering** ($r_{ui} - \mu_u$), **Latent Factors & SVD** (*used here*). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2"><strong>Feedback Types</strong></td>
+      <td><strong>Explicit Feedback</strong> <em>(used)</em></td>
+      <td>Direct user ratings (<code>1–10</code> stars); unambiguous preference signal.</td>
+    </tr>
+    <tr>
+      <td><strong>Implicit Feedback</strong></td>
+      <td>Passive actions (clicks, <code>-1</code> watched without rating); filtered out for rating RMSE.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Text Vectorization</strong></td>
+      <td><strong>Bag-of-Words (BoW)</strong></td>
+      <td>Raw token counts; over-weights ubiquitous genres like <code>Comedy</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>TF-IDF</strong> <em>(used)</em></td>
+      <td>Down-weights common genres and highlights distinctive tags (<code>Mecha</code>, <code>Seinen</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Dense Embeddings</strong></td>
+      <td>Learned low-dimensional semantic vectors (e.g., Word2Vec, transformers).</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Similarity Metrics</strong></td>
+      <td><strong>Cosine Similarity</strong> <em>(used)</em></td>
+      <td>Measures angle between TF-IDF vectors; invariant to number of genre tags.</td>
+    </tr>
+    <tr>
+      <td><strong>Pearson Correlation</strong></td>
+      <td>Mean-centered cosine similarity across co-rated items.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Matrix Factorization</strong></td>
+      <td><strong>Sparsity</strong></td>
+      <td>&gt;99% of user–item pairs are unobserved, requiring sparse matrices (<code>csr_matrix</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>User Mean-Centering</strong> <em>(used)</em></td>
+      <td>Subtracts μᵤ so generous vs. harsh raters are normalized before SVD.</td>
+    </tr>
+    <tr>
+      <td><strong>Latent Factors & SVD</strong> <em>(used)</em></td>
+      <td>Compresses preferences into k = 40 hidden taste dimensions.</td>
+    </tr>
+    <tr>
+      <td><strong>System Challenges</strong></td>
+      <td><strong>Cold-Start vs. Filter Bubble</strong></td>
+      <td>Cold-start (new items/users with 0 ratings) solved by TF-IDF; filter bubble mitigated by SVD.</td>
+    </tr>
+  </tbody>
+</table>

@@ -89,11 +89,84 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Missing-Data Mechanisms** | Describes *why* values are absent in a dataset so imputation does not introduce bias. | **MCAR** (purely random), **MAR** (depends on observed features), **MNAR** (informative missingness—*preserved via `has_agent`/`has_company` flags*). |
-| **Feature Scaling** | Rescales numeric features to comparable ranges so large-magnitude columns do not dominate optimization or distances. | **StandardScaler** (mean/std), **MinMaxScaler** (`[0, 1]`), **RobustScaler** (median/IQR—*used here for outlier resistance*). |
-| **Categorical Encoding** | Converts text categories into numeric columns that models can process mathematically. | **Ordinal/Label** (ordered integers), **Target** (mean target per category), **One-Hot** (binary indicator columns—*used here for nominal categories*). |
-| **Data Splitting** | Partitions data into separate train and test subsets to measure out-of-sample generalization. | **Random**, **Group** (by entity), **Chronological** (time), **Stratified** (preserves class ratios—*used here*). |
-| **Data Leakage** | Occurs when future outcomes or test-set statistics enter training, inflating offline metrics artificially. | **Target Leakage** (post-outcome `reservation_status*` dropped) & **Preprocessing Leakage** (avoided via train-only `fit` and `imblearn` Pipeline). |
-| **Imbalanced Evaluation Metrics** | Measures minority-class detection accurately when one class is much rarer than the other. | **Accuracy** (misleading under skew), **F1-Score**, **ROC-AUC**, **Balanced Accuracy**, **PR-AUC** (*primary metric here*). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Missing-Data Mechanisms</strong></td>
+      <td><strong>MCAR</strong> (Missing Completely at Random)</td>
+      <td>Missingness is purely random and unrelated to any data; simple imputation introduces no bias.</td>
+    </tr>
+    <tr>
+      <td><strong>MAR</strong> (Missing at Random)</td>
+      <td>Missingness is explained by other observed columns; recoverable via conditional imputation.</td>
+    </tr>
+    <tr>
+      <td><strong>MNAR</strong> <em>(used)</em></td>
+      <td>Missingness itself carries signal (e.g., <code>NULL</code> agent = direct booking); preserved via binary flags.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Feature Scaling</strong></td>
+      <td><strong>StandardScaler</strong> (<em>z</em>-score)</td>
+      <td>Centers at mean 0 and std 1; sensitive to extreme outliers.</td>
+    </tr>
+    <tr>
+      <td><strong>MinMaxScaler</strong></td>
+      <td>Rescales features into <code>[0, 1]</code>; compresses normal values when outliers exist.</td>
+    </tr>
+    <tr>
+      <td><strong>RobustScaler</strong> <em>(used)</em></td>
+      <td>Centers by median and scales by IQR (Q₃ − Q₁); resistant to heavy-tailed <code>adr</code>/<code>lead_time</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Categorical Encoding</strong></td>
+      <td><strong>Ordinal / Label</strong></td>
+      <td>Maps categories to integers; implies an artificial order unless used with trees.</td>
+    </tr>
+    <tr>
+      <td><strong>Target Encoding</strong></td>
+      <td>Replaces categories with target mean; high leakage risk if not folded out-of-sample.</td>
+    </tr>
+    <tr>
+      <td><strong>One-Hot</strong> <em>(used)</em></td>
+      <td>Creates binary indicator columns per category; ideal for nominal features in linear models.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Data Splitting</strong></td>
+      <td><strong>Random Split</strong></td>
+      <td>Samples rows uniformly; can distort class ratios on imbalanced targets.</td>
+    </tr>
+    <tr>
+      <td><strong>Stratified Split</strong> <em>(used)</em></td>
+      <td>Preserves exact class proportions in both train and test sets.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Data Leakage</strong></td>
+      <td><strong>Target Leakage</strong></td>
+      <td>Using post-outcome columns (<code>reservation_status*</code>) unavailable at prediction time.</td>
+    </tr>
+    <tr>
+      <td><strong>Preprocessing Leakage</strong></td>
+      <td>Fitting scalers, vocabularies, or SMOTE before splitting; prevented via <code>Pipeline</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Imbalanced Metrics</strong></td>
+      <td><strong>Accuracy</strong></td>
+      <td>Overall % correct; misleading when majority class dominates.</td>
+    </tr>
+    <tr>
+      <td><strong>PR-AUC</strong> <em>(primary)</em></td>
+      <td>Area under Precision–Recall curve; focuses directly on minority-class detection.</td>
+    </tr>
+    <tr>
+      <td><strong>Balanced Accuracy</strong></td>
+      <td>Average of recall across positive and negative classes (½(TPR + TNR)).</td>
+    </tr>
+  </tbody>
+</table>

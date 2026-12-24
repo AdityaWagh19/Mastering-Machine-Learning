@@ -71,9 +71,54 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Transaction Representations** | Formats purchase logs so frequent itemset algorithms can count co-occurrences efficiently. | **Transaction List** (variable-length item lists), **Binary Incidence Matrix** (one-hot `Invoice × Product` table—*used here*). |
-| **Rule Quality Metrics** | Separates meaningful product affinities from random coincidences or universally popular items. | **Support** (joint frequency), **Confidence** ($P(Y \mid X)$), **Lift** (co-occurrence above chance—*primary filter here*), **Conviction**. |
-| **Downward-Closure (Anti-Monotonicity)** | Fundamental pruning law: if an itemset is infrequent, every larger itemset containing it must also be infrequent. | Eliminates exponential $2^{|\mathcal{I}|}$ search branches in both **Apriori** and **FP-Growth**. |
-| **Pattern Mining Structures** | Data structures used to count frequent itemsets without scanning raw logs repeatedly. | **Candidate Generation** (level-wise pairs in Apriori) vs. **FP-Tree & Conditional Pattern Base** (compressed prefix tree in FP-Growth). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2"><strong>Data Representations</strong></td>
+      <td><strong>Transaction List</strong></td>
+      <td>Variable-length list of items per invoice; compact for storage.</td>
+    </tr>
+    <tr>
+      <td><strong>Binary Incidence Matrix</strong> <em>(used)</em></td>
+      <td>One-hot <code>Invoice × Product</code> boolean table required by <code>mlxtend</code>.</td>
+    </tr>
+    <tr>
+      <td rowspan="4"><strong>Rule Metrics</strong></td>
+      <td><strong>Support</strong></td>
+      <td>Fraction of all baskets containing itemset X; filters out rare noise.</td>
+    </tr>
+    <tr>
+      <td><strong>Confidence</strong></td>
+      <td>Conditional probability P(Y | X); inflated when Y is universally popular.</td>
+    </tr>
+    <tr>
+      <td><strong>Lift</strong> <em>(primary filter)</em></td>
+      <td>Ratio supp(X ∪ Y) / (supp(X)·supp(Y)); &gt; 1 means true co-occurrence.</td>
+    </tr>
+    <tr>
+      <td><strong>Conviction</strong></td>
+      <td>Measures implication strength and sensitivity to consequent frequency.</td>
+    </tr>
+    <tr>
+      <td><strong>Pruning Principle</strong></td>
+      <td><strong>Downward-Closure</strong></td>
+      <td>Any subset of a frequent itemset must be frequent; prunes exponential search.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Mining Structures</strong></td>
+      <td><strong>Candidate Generation</strong> <em>(Apriori)</em></td>
+      <td>Builds level-k pairs iteratively and rescans the matrix at each level.</td>
+    </tr>
+    <tr>
+      <td><strong>FP-Tree</strong> <em>(FP-Growth)</em></td>
+      <td>Compresses baskets into a prefix tree in 2 scans, avoiding candidate pairs.</td>
+    </tr>
+  </tbody>
+</table>

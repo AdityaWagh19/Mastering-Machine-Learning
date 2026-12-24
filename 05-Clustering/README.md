@@ -85,10 +85,70 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Distance Metrics in Clustering** | Defines similarity between unlabeled points; requires standardized features so large scales do not dominate. | **Euclidean** (straight-line—*used here after `StandardScaler`*), **Manhattan** ($L_1$), **Cosine** (angle/direction). |
-| **Linkage Criteria** | Determines how distance between two clusters is measured during hierarchical merging. | **Single** (nearest pair), **Complete** (farthest pair), **Average**, **Ward** (minimum variance increase—*used here*). |
-| **Expectation–Maximization (EM)** | Iterative two-step optimization (assign soft probabilities, then update parameters) used to fit probabilistic latent models. | **E-Step** (responsibilities $\gamma_{ik}$), **M-Step** (update $\pi_k, \mu_k, \Sigma_k$ in **GMM**). |
-| **GMM Covariance Types** | Controls the geometric shape and orientation allowed for Gaussian clusters. | **Spherical** (circles), **Diagonal** (axis-aligned ellipses), **Tied** (shared shape), **Full** (arbitrary ellipses—*used here*). |
-| **Internal Validation Indices** | Evaluates cluster compactness and separation without ground-truth labels. | **Inertia / Elbow** (WCSS), **Silhouette** ($\in [-1, 1]$, higher better), **Davies–Bouldin** (lower better), **Calinski–Harabasz** (higher better). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Distance Metrics</strong></td>
+      <td><strong>Euclidean</strong> <em>(used)</em></td>
+      <td>Straight-line L₂ distance; requires standardized features so <code>tempo</code> doesn't dominate.</td>
+    </tr>
+    <tr>
+      <td><strong>Manhattan</strong> (L₁)</td>
+      <td>Axis-aligned sum of differences; slightly more robust to single-feature outliers.</td>
+    </tr>
+    <tr>
+      <td><strong>Cosine</strong></td>
+      <td>Measures angle between vectors; ignores magnitude (useful for text/embeddings).</td>
+    </tr>
+    <tr>
+      <td rowspan="4"><strong>Linkage Criteria</strong></td>
+      <td><strong>Single Linkage</strong></td>
+      <td>Distance between closest pair of points; prone to elongated "chaining".</td>
+    </tr>
+    <tr>
+      <td><strong>Complete Linkage</strong></td>
+      <td>Distance between farthest pair; favors compact, equal-diameter clusters.</td>
+    </tr>
+    <tr>
+      <td><strong>Average Linkage</strong></td>
+      <td>Mean pairwise distance between clusters; balances single and complete.</td>
+    </tr>
+    <tr>
+      <td><strong>Ward Linkage</strong> <em>(used)</em></td>
+      <td>Merges pairs minimizing total within-cluster variance increase.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>EM & Covariance (GMM)</strong></td>
+      <td><strong>E-Step / M-Step</strong></td>
+      <td>Alternates assigning soft cluster probabilities (E) and updating Gaussian parameters (M).</td>
+    </tr>
+    <tr>
+      <td><strong>Spherical / Diagonal</strong></td>
+      <td>Restricts clusters to circles or axis-aligned ellipses (fewer parameters).</td>
+    </tr>
+    <tr>
+      <td><strong>Full Covariance</strong> <em>(used)</em></td>
+      <td>Allows each cluster its own arbitrary elliptical orientation.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Internal Metrics</strong></td>
+      <td><strong>Inertia (WCSS)</strong></td>
+      <td>Sum of squared distances to centroids; plotted in Elbow curves (lower = tighter).</td>
+    </tr>
+    <tr>
+      <td><strong>Silhouette Score</strong></td>
+      <td>Cohesion vs. nearest-cluster separation (∈ [−1, 1], higher = better).</td>
+    </tr>
+    <tr>
+      <td><strong>Davies–Bouldin / Calinski–Harabasz</strong></td>
+      <td>Cluster overlap ratio (lower = better) and dispersion ratio (higher = better).</td>
+    </tr>
+  </tbody>
+</table>

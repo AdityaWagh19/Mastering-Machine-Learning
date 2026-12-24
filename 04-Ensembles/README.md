@@ -81,9 +81,62 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Ensemble Paradigms** | Combines multiple base models to achieve lower error than any single learner. | **Bagging** (parallel bootstrap averaging—*Random Forest*), **Boosting** (sequential error correction—*AdaBoost, GBM, XGBoost*), **Stacking** (meta-learner). |
-| **Tree Categorical Encoding** | Converts string categories into numbers compatible with tree splits without exploding feature count. | **One-Hot** (many sparse columns), **Frequency**, **Ordinal** (integer codes—*used here for compact tree splits*). |
-| **Boosting Loss & Gradients** | Defines how sequential trees measure and correct errors from prior iterations. | **Exponential Loss** (AdaBoost), **Pseudo-Residuals** (1st-order negative gradients in GBM), **Hessian** (2nd-order curvature in XGBoost). |
-| **Regularization & Sampling Controls** | Prevents boosted trees from memorizing training noise or overfitting majority classes. | **Shrinkage (`learning_rate`)**, **Row/Column Subsampling** (`subsample`, `colsample_bytree`), **Class Weighting** (`scale_pos_weight`—*used here*). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Ensemble Paradigms</strong></td>
+      <td><strong>Bagging</strong> <em>(Random Forest)</em></td>
+      <td>Trains trees in parallel on bootstrap samples and averages them to cut variance.</td>
+    </tr>
+    <tr>
+      <td><strong>Boosting</strong> <em>(AdaBoost, GBM, XGBoost)</em></td>
+      <td>Trains trees sequentially, each correcting prior errors to cut bias.</td>
+    </tr>
+    <tr>
+      <td><strong>Stacking</strong></td>
+      <td>Trains a meta-model on out-of-fold predictions of diverse base models.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Tree Encoding</strong></td>
+      <td><strong>One-Hot Encoding</strong></td>
+      <td>Expands categories into many binary columns; can dilute tree split importance.</td>
+    </tr>
+    <tr>
+      <td><strong>Ordinal Encoding</strong> <em>(used)</em></td>
+      <td>Maps categories to compact integers; fast and effective for tree thresholds.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Boosting Mechanics</strong></td>
+      <td><strong>Exponential Loss</strong> <em>(AdaBoost)</em></td>
+      <td>Heavily upweights misclassified rows; sensitive to noisy labels.</td>
+    </tr>
+    <tr>
+      <td><strong>Pseudo-Residuals</strong> <em>(GBM)</em></td>
+      <td>Negative loss gradients fit by each new regression tree.</td>
+    </tr>
+    <tr>
+      <td><strong>Second-Order Hessian</strong> <em>(XGBoost)</em></td>
+      <td>Curvature term used alongside gradients for faster, more accurate splits.</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Regularization Controls</strong></td>
+      <td><strong>Shrinkage (<code>learning_rate</code>)</strong></td>
+      <td>Scales each tree's contribution so boosting converges smoothly without overfitting.</td>
+    </tr>
+    <tr>
+      <td><strong>Subsampling</strong></td>
+      <td>Trains each tree on a random fraction of rows/columns (<code>subsample</code>, <code>colsample_bytree</code>).</td>
+    </tr>
+    <tr>
+      <td><strong><code>scale_pos_weight</code></strong> <em>(used)</em></td>
+      <td>Reweights positive-class gradients in XGBoost to handle loan default imbalance.</td>
+    </tr>
+  </tbody>
+</table>

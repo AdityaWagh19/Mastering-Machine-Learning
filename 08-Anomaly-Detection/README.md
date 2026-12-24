@@ -71,9 +71,54 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
 
 ## 6. Key Terms & Concepts
 
-| Concept | What It Is & Why It's Used | Common Types / Choice Used Here |
-| :--- | :--- | :--- |
-| **Detection Paradigms** | Defines what label information is available when learning normal vs. faulty behavior. | **Supervised** (needs fault labels), **Unsupervised** (mixed unlabeled data), **Semi-Supervised / Novelty** (trained on healthy data only—*used here*). |
-| **Tree Isolation Concepts** | Quantifies how easily a point is separated from the bulk of normal data by random splits. | **Path Length $h(x)$** (shorter = more anomalous), **Contamination Rate** (expected outlier fraction—set to `0.05`). |
-| **Margin & Support Vectors ($\nu$)** | Defines a boundary enclosing normal observations in kernel space. | **Support Vectors** (boundary points), **$\nu$ Parameter** (upper bound on training outliers & lower bound on support vectors in One-Class SVM). |
-| **Prognostics & Signal Cleaning** | Domain-specific concepts for tracking equipment wear over time. | **Remaining Useful Life (RUL)** (cycles remaining before failure), **Zero-Variance Filtering** (drops constant sensors). |
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Subtype / Variant</th>
+      <th>Description &amp; Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="3"><strong>Detection Paradigms</strong></td>
+      <td><strong>Supervised Detection</strong></td>
+      <td>Trains binary classifier on labeled faults; fails on unseen fault types.</td>
+    </tr>
+    <tr>
+      <td><strong>Unsupervised Detection</strong></td>
+      <td>Assumes anomalies are rare in mixed unlabeled data.</td>
+    </tr>
+    <tr>
+      <td><strong>Novelty Detection</strong> <em>(used)</em></td>
+      <td>Trains strictly on healthy cycles (<code>RUL > 100</code>) to flag deviations on test engines.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Isolation Forest Terms</strong></td>
+      <td><strong>Path Length h(x)</strong></td>
+      <td>Number of random splits to isolate a point; shorter paths = higher anomaly score.</td>
+    </tr>
+    <tr>
+      <td><strong>Contamination Rate</strong></td>
+      <td>Expected fraction of outliers (<code>0.05</code>) used to calibrate decision thresholds.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>One-Class SVM Terms</strong></td>
+      <td><strong>Support Vectors</strong></td>
+      <td>Boundary points defining the normal-operation envelope in RBF kernel space.</td>
+    </tr>
+    <tr>
+      <td><strong>ν Parameter</strong></td>
+      <td>Upper bound on training outliers and lower bound on support-vector fraction.</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Prognostics Terms</strong></td>
+      <td><strong>Remaining Useful Life (RUL)</strong></td>
+      <td>Cycles remaining before failure (<code>max_cycle - cycle</code>); degraded defined as <code>RUL <= 30</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Zero-Variance Filtering</strong></td>
+      <td>Drops constant sensors that add no signal and distort scaling.</td>
+    </tr>
+  </tbody>
+</table>
