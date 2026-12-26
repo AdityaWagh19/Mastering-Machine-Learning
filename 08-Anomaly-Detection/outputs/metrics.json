@@ -1,0 +1,10 @@
+{
+  "Isolation Forest": {
+    "pr_auc": 0.8969,
+    "roc_auc": 0.9814
+  },
+  "One-Class SVM": {
+    "pr_auc": 0.8929,
+    "roc_auc": 0.9766
+  }
+}

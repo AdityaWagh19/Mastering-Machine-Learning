@@ -122,3 +122,21 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `train_FD001.txt` (trained strictly on healthy cycles `RUL > 100`, evaluated on units `71–100` against `RUL <= 30`, `08-Anomaly-Detection/walkthrough.ipynb`):
+
+| Detector | PR-AUC | ROC-AUC |
+| :--- | :---: | :---: |
+| **Isolation Forest** | **0.8969** | **0.9814** |
+| **One-Class SVM (RBF)** | 0.8929 | 0.9766 |
+
+- **Key Takeaway:** Without seeing a single failure label during training, `Isolation Forest` achieves `PR-AUC = 0.8969` and `ROC-AUC = 0.9814`, closely followed by `One-Class SVM` (`PR-AUC = 0.8929`, `ROC-AUC = 0.9766`).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
