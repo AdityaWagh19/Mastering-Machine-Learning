@@ -140,3 +140,23 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `accepted_2007_to_2018Q4.csv.gz` (80,000-loan stratified sample, `04-Ensembles/walkthrough.ipynb`):
+
+| Ensemble | PR-AUC | ROC-AUC | F1 |
+| :--- | :---: | :---: | :---: |
+| **Random Forest** | 0.4189 | 0.7312 | 0.4454 |
+| **AdaBoost** | 0.4132 | 0.7300 | 0.1476 |
+| **Gradient Boosting** | 0.4195 | **0.7360** | 0.2104 |
+| **XGBoost** | **0.4210** | 0.7351 | **0.4456** |
+
+- **Key Takeaway:** `XGBoost` with `scale_pos_weight` achieves the highest `PR-AUC` (`0.4210`) and `F1` (`0.4456`), while `Gradient Boosting` edges ahead slightly on `ROC-AUC` (`0.7360`).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)

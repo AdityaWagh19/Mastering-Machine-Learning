@@ -1,0 +1,22 @@
+{
+  "Random Forest": {
+    "pr_auc": 0.4189,
+    "roc_auc": 0.7312,
+    "f1": 0.4454
+  },
+  "AdaBoost": {
+    "pr_auc": 0.4132,
+    "roc_auc": 0.73,
+    "f1": 0.1476
+  },
+  "Gradient Boosting": {
+    "pr_auc": 0.4195,
+    "roc_auc": 0.736,
+    "f1": 0.2104
+  },
+  "XGBoost": {
+    "pr_auc": 0.421,
+    "roc_auc": 0.7351,
+    "f1": 0.4456
+  }
+}
