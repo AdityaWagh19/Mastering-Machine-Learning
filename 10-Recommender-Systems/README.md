@@ -127,3 +127,21 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `anime.csv` + `rating.csv` (`300k` sampled explicit ratings `1–10`, `10-Recommender-Systems/walkthrough.ipynb`):
+
+| Method | RMSE | MAE |
+| :--- | :---: | :---: |
+| **User-Mean Baseline** | 1.4581 | 1.1078 |
+| **Truncated SVD (k=40)** | **1.4569** | **1.1068** |
+
+- **Key Takeaway:** `Truncated SVD (k=40)` improves rating prediction over the user-mean baseline (`RMSE = 1.4569` vs. `1.4581`), while `TF-IDF` cosine similarity handles cold-start item recommendations.
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
