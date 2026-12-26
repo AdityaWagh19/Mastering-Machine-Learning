@@ -1,0 +1,21 @@
+{
+  "downstream": {
+    "Full (561-D)": {
+      "dims": 561,
+      "test_acc": 0.9545
+    },
+    "PCA (95% Var)": {
+      "dims": 102,
+      "test_acc": 0.9304
+    },
+    "LDA (5-D)": {
+      "dims": 5,
+      "test_acc": 0.965
+    }
+  },
+  "silhouette_2d": {
+    "PCA (2D)": 0.0139,
+    "LDA (2D)": 0.2439,
+    "t-SNE (2D)": 0.2085
+  }
+}

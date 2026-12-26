@@ -122,3 +122,23 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on UCI HAR (`train.csv` `7,352 × 563`, `test.csv` `2,947 × 563`, `06-Dimensionality-Reduction/walkthrough.ipynb`):
+
+| Representation | Dimensions | Downstream Test Accuracy | 2D Silhouette Score |
+| :--- | :---: | :---: | :---: |
+| **Full (561-D)** | 561 | 0.9545 | — |
+| **PCA (95% Variance / 2D)** | 102 | 0.9304 | 0.0139 |
+| **LDA (Supervised 5-D / 2D)** | **5** | **0.9650** | **0.2439** |
+| **t-SNE (2D Manifold)** | 2 | — | 0.2085 |
+
+- **Key Takeaway:** Supervised `LDA` compresses 561 sensor features down to just **5 dimensions** while improving downstream Logistic Regression accuracy from `0.9545` to `0.9650`, and `t-SNE` reveals crisp 2D activity clusters (`Silhouette = 0.2085` vs. `0.0139` for 2D PCA).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
