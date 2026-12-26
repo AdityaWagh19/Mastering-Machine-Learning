@@ -152,3 +152,23 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `dataset.csv` (`12,000` deduplicated tracks, `05-Clustering/walkthrough.ipynb`):
+
+| Algorithm | Clusters | Noise (%) | Silhouette | Davies-Bouldin | Calinski-Harabasz |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **K-Means (k=6)** | 6 | 0.00% | 0.1508 | 1.8024 | **1608.04** |
+| **Hierarchical (Ward)** | 6 | 0.00% | 0.1445 | 1.6315 | 1468.30 |
+| **DBSCAN** | 2 | 3.41% | **0.5741** | **0.5075** | 507.84 |
+| **GMM (k=6)** | 6 | 0.00% | -0.0093 | 3.3876 | 561.51 |
+
+- **Key Takeaway:** `K-Means (k=6)` achieves the highest variance-ratio separation (`Calinski-Harabasz = 1608.04`) across 6 distinct audio partitions, whereas `DBSCAN` isolates `3.41%` sparse tracks as noise and forms 2 dense high-silhouette core regions (`0.5741`).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)

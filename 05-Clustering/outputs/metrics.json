@@ -1,0 +1,30 @@
+{
+  "K-Means (k=6)": {
+    "n_clusters": 6,
+    "noise_pct": 0.0,
+    "silhouette": 0.1508,
+    "davies_bouldin": 1.8024,
+    "calinski_harabasz": 1608.04
+  },
+  "Hierarchical (Ward)": {
+    "n_clusters": 6,
+    "noise_pct": 0.0,
+    "silhouette": 0.1445,
+    "davies_bouldin": 1.6315,
+    "calinski_harabasz": 1468.3
+  },
+  "DBSCAN": {
+    "n_clusters": 2,
+    "noise_pct": 3.41,
+    "silhouette": 0.5741,
+    "davies_bouldin": 0.5075,
+    "calinski_harabasz": 507.84
+  },
+  "GMM (k=6)": {
+    "n_clusters": 6,
+    "noise_pct": 0.0,
+    "silhouette": -0.0093,
+    "davies_bouldin": 3.3876,
+    "calinski_harabasz": 561.51
+  }
+}
