@@ -170,3 +170,23 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-Preparation/walkthrough.ipynb`):
+
+| Strategy | PR-AUC | ROC-AUC | F1 (thr = 0.5) | Balanced Accuracy |
+| :--- | :---: | :---: | :---: | :---: |
+| **Baseline (No Resampling)** | **0.7002** | **0.8544** | 0.5811 | 0.7080 |
+| **Class-Weighted** | 0.6918 | 0.8538 | 0.6454 | 0.7721 |
+| **SMOTE (Inside Pipeline)** | 0.6925 | 0.8539 | **0.6460** | 0.7717 |
+| **Random Undersampling** | 0.6913 | 0.8538 | 0.6456 | **0.7725** |
+
+- **Key Takeaway:** Baseline Logistic Regression achieves the highest ranking score (`PR-AUC = 0.7002`), whereas **SMOTE**, **Class-Weighted**, and **Undersampling** shift the decision boundary at threshold `0.5`, lifting **F1** from `0.5811` to `~0.6460` and **Balanced Accuracy** from `0.7080` to `~0.7725`.
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)

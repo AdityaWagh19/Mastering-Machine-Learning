@@ -1,0 +1,26 @@
+{
+  "Baseline": {
+    "pr_auc": 0.7002,
+    "roc_auc": 0.8544,
+    "f1": 0.5811,
+    "bal_acc": 0.708
+  },
+  "Class-Weighted": {
+    "pr_auc": 0.6918,
+    "roc_auc": 0.8538,
+    "f1": 0.6454,
+    "bal_acc": 0.7721
+  },
+  "SMOTE": {
+    "pr_auc": 0.6925,
+    "roc_auc": 0.8539,
+    "f1": 0.646,
+    "bal_acc": 0.7717
+  },
+  "Undersampling": {
+    "pr_auc": 0.6913,
+    "roc_auc": 0.8538,
+    "f1": 0.6456,
+    "bal_acc": 0.7725
+  }
+}
