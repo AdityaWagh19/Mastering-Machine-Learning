@@ -122,3 +122,20 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top products, `07-Association-Rules/walkthrough.ipynb`):
+
+| Algorithm | Runtime (s) | Frequent Itemsets (`min_support = 0.02`) | Association Rules (`lift >= 1.5`) |
+| :--- | :---: | :---: | :---: |
+| **Apriori** | 6.8543 | 228 | 124 |
+| **FP-Growth** | **5.9043** | 228 | 124 |
+
+- **Key Takeaway:** `FP-Growth` discovers the exact same `228` frequent itemsets and `124` high-lift rules (`lift >= 1.5`) as `Apriori` in less time (`5.90s` vs. `6.85s`) by avoiding candidate generation.
+
+### Diagnostic Visualizations
+
+![Evaluation Diagnostics](./outputs/01_rules_diag.png)
