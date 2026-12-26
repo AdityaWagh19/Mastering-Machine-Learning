@@ -170,5 +170,10 @@ Executed end-to-end on `dataset.csv` (`12,000` deduplicated tracks, `05-Clusteri
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Correlation Heatmap** (`01_eda.png`) | Shows which audio features move together before clustering. | Values near `+1` (red) move together; near `-1` (blue) move opposite; `0` means unrelated. | `energy` and `loudness` are strongly positive, while `acousticness` is strongly negative with `energy`. |
+| **2D PCA Scatter Plots** (`02_eval.png`) | Projects 9-D audio features into 2D so we can visually inspect cluster shapes. | Each dot is a track colored by its cluster ID; cleaner color separation = tighter groups. | `K-Means` and `Ward` form 6 balanced regions, while `DBSCAN` marks sparse outlier tracks as noise. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

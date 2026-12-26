@@ -140,5 +140,10 @@ Executed end-to-end on UCI HAR (`train.csv` `7,352 × 563`, `test.csv` `2,947 ×
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Horizontal Bar Chart** — Activity Counts (`01_eda.png`) | Verifies that all 6 physical activities have similar sample counts. | Roughly equal bar lengths mean no severe class imbalance. | All 6 activities are well-balanced (~1,000–1,400 rows each in train). |
+| **2D Embedding Scatter Plots** (`02_eval.png`) | Compares how well `PCA`, `LDA`, and `t-SNE` separate the 6 activities in 2D. | Each color is an activity; less color overlap and higher `Sil` (Silhouette) = cleaner separation. | `PCA` overlaps heavily (`Sil = 0.014`), whereas `LDA` (`0.244`) and `t-SNE` (`0.209`) form clear islands. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

@@ -179,5 +179,12 @@ Executed end-to-end on `AB_NYC_2019.csv` (`48,895 × 16` raw rows, `02-Regressio
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Histograms** — Raw vs. `log1p(price)` (`01_eda.png`) | Checks if nightly prices are skewed and whether taking `log1p` fixes it. | Look at the tail shape: a long right tail hurts linear regression; a bell-like shape is easier to fit. | Raw prices have a long tail up to \$1,000, while `log1p(price)` forms a clean, symmetric curve. |
+| **Boxplot** — Price by Borough (`01_eda.png`) | Compares typical prices and spread across NYC's 5 boroughs. | Higher median line = pricier borough; taller box = wider price spread; dots = luxury outliers. | Manhattan is clearly the highest, proving location is a primary driver. |
+| **Grouped Bar Chart** — Model Metrics (`02_eval.png`) | Compares `RMSE`, `MAE`, and `R²` side-by-side across all 5 models. | Lower `RMSE`/`MAE` bars and higher `R²` bars indicate better fit. | Polynomial (Deg 2) and regularized models outperform plain OLS in log-space. |
+| **Actual vs. Predicted Scatter** (`02_eval.png`) | Checks if predictions match true prices evenly across cheap and expensive listings. | Each dot is a listing; dots tight around the red dashed diagonal (`y = x`) mean accurate predictions. | Most predictions cluster around the diagonal with slightly wider spread at extreme prices. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

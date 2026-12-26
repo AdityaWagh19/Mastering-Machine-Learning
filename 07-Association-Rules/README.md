@@ -138,4 +138,11 @@ Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top
 
 ### Diagnostic Visualizations
 
-![Evaluation Diagnostics](./outputs/01_rules_diag.png)
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Horizontal Bar Chart** — Top Products (`01_eda.png`) | Inspects the most frequently bought items after cleaning cancellations and fees. | Longer bars = items appearing in more UK invoices. | Popular giftware/cake-stand items dominate, confirming clean product names. |
+| **Runtime Bar Chart** (`02_eval.png`) | Compares speed of `Apriori` vs. `FP-Growth` on the exact same baskets. | Shorter bar = faster mining algorithm. | `FP-Growth` (`5.90s`) beats `Apriori` (`6.85s`) by skipping candidate generation. |
+| **Scatter Plot** — Support vs. Confidence (`02_eval.png`) | Inspects the quality of all `124` discovered rules at once. | Right = more frequent (`support`), up = more reliable (`confidence`), brighter yellow = stronger `lift`. | Top-right bright dots are the strongest, most frequent product bundles. |
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)

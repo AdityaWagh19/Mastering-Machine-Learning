@@ -174,5 +174,12 @@ Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Grouped Bar Chart** — OverTime vs. Attrition (`01_eda.png`) | Checks whether working overtime increases attrition risk. | Compare the height of the `Yes` (attrition) bar between `OverTime=Yes` and `No`. | Employees working overtime leave at a noticeably higher rate. |
+| **Boxplot** — Monthly Income (`01_eda.png`) | Compares salary distributions between employees who stayed vs. left. | Lower median line and lower box = lower typical pay for that group; dots = high-salary outliers. | Employees who left had a lower median monthly income. |
+| **ROC Curves** (`02_eval.png`) | Measures how well each classifier separates leavers from stayers across all thresholds. | Curves closer to the top-left corner are better; the dashed diagonal (`AUC = 0.5`) is random guessing. | `SVM (RBF)` (`0.816`) and `Logistic Regression` (`0.803`) separate classes best. |
+| **Confusion Matrix** (`02_eval.png`) | Shows exact correct and incorrect counts for the best model (`SVM (RBF)`). | Top-left & bottom-right = correct; top-right = false alarms; bottom-left = missed leavers. | Highlights how many actual attrition cases were caught vs. missed at `0.5`. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

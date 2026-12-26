@@ -151,5 +151,10 @@ Executed end-to-end on `PJME_hourly.csv` (resampled daily from `2014-01-01`, 90-
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **STL Decomposition** (`01_eda.png`) | Breaks raw electricity demand into Trend, 7-day Seasonal, and Noise panels. | Top = raw MW; middle panels = smooth trend & repeating weekly wave; bottom = leftover noise. | Confirms strong repeating weekly cycles and seasonal swings. |
+| **Forecast Line Plot** (`02_eval.png`) | Overlays 90-day predictions from `ARIMA`, `SARIMA`, and `Prophet` against actual MW. | Lines tracking the black `Actual` curve closely (especially peaks and dips) are more accurate. | `Prophet` (`MAPE = 8.22%`) follows the actual load curve closely, while `ARIMA` flattens out. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

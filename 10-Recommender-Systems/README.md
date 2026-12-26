@@ -143,5 +143,11 @@ Executed end-to-end on `anime.csv` + `rating.csv` (`300k` sampled explicit ratin
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Histogram** — Explicit Ratings (`01_eda.png`) | Shows how users distribute `1–10` star ratings. | Taller bars on the right (`7–9`) indicate generous rating skew. | Most ratings cluster around `7–9`, justifying user mean-centering before SVD. |
+| **Bar Chart** — Anime Formats (`01_eda.png`) | Counts catalog items by format (`TV`, `OVA`, `Movie`, `Special`, etc.). | Taller bars = larger share of the catalog. | `TV` and `OVA` dominate the catalog metadata used by TF-IDF. |
+| **Grouped Bar Chart** — Rating Error (`02_eval.png`) | Compares `RMSE` and `MAE` of `User-Mean Baseline` vs. `Truncated SVD`. | Shorter bars = smaller rating prediction error. | `Truncated SVD (k=40)` beats the user-mean baseline on both `RMSE` and `MAE`. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

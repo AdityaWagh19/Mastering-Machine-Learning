@@ -158,5 +158,11 @@ Executed end-to-end on `accepted_2007_to_2018Q4.csv.gz` (80,000-loan stratified 
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Boxplot** — Interest Rate vs. Status (`01_eda.png`) | Checks if defaulted loans (`Charged Off`) had higher interest rates upfront. | Compare the median line and middle 50% box between `Fully Paid` and `Charged Off`. | Charged-off loans clearly have higher median interest rates. |
+| **Precision–Recall Curves** (`02_eval.png`) | Compares how accurately each ensemble catches defaults under class imbalance. | Higher curves (larger `AP`) mean better precision at the same recall level. | `XGBoost` (`AP = 0.421`) and `Gradient Boosting` (`0.420`) lead. |
+| **Horizontal Bar Chart** — Top Features (`02_eval.png`) | Explains *which* borrower attributes drove `XGBoost`'s predictions. | Longer bars mean the model relied more heavily on that feature for splits. | `int_rate`, `term_months`, `grade`, and `dti` are the strongest risk signals. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

@@ -188,5 +188,13 @@ Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Horizontal Bar Chart** — Missingness (`01_eda.png`) | Quickly spots which columns have missing values and how severe they are. | Longer bars mean a higher % of blank cells. | `company` (~94%) and `agent` (~14%) are mostly blank because direct bookings have no agent/company. |
+| **Bar Chart** — Target Imbalance (`01_eda.png`) | Checks if canceled and non-canceled bookings are balanced before modeling. | Compares raw row counts of `0` vs. `1`. | ~37% canceled vs. ~63% kept—imbalanced enough that raw accuracy would be misleading. |
+| **Boxplot** — Lead Time (`01_eda.png`) | Compares how early people book for canceled vs. kept stays and exposes outliers. | The box shows the middle 50% of days; the center line is the median; dots above the whiskers are extreme outliers. | Canceled bookings have a higher median lead time and long outlier tails, justifying `RobustScaler`. |
+| **Precision–Recall Curve** (`02_eval.png`) | Shows how well each strategy catches cancellations without false alarms across all thresholds. | Curves closer to the top-right corner are better; `AP` summarizes the area under the curve. | All 4 strategies rank similarly (`AP ~0.69–0.70`), with Baseline slightly highest. |
+| **Confusion Matrix** (`02_eval.png`) | Breaks down exact right and wrong predictions at threshold `0.5`. | Diagonal squares = correct predictions; off-diagonal = false positives and missed cancellations. | Shows the exact count of missed cancellations vs. false alarms. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)

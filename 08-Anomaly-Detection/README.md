@@ -138,5 +138,12 @@ Executed end-to-end on `train_FD001.txt` (trained strictly on healthy cycles `RU
 
 ### Diagnostic Visualizations
 
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Histogram** — Engine Lifetimes (`01_eda.png`) | Shows how many cycles engines typically survive before failing. | X-axis = total cycles; taller bars = most common engine lifespan. | Most engines fail between ~150 and ~250 cycles. |
+| **Line Plot** — Sensor Drift (`01_eda.png`) | Checks if sensor readings visibly drift as an engine approaches failure (`RUL -> 0`). | Reading left-to-right (`RUL` shrinking to `0`), an upward/downward curve proves wear is measurable. | Sensor `s11` climbs steadily as engines near failure. |
+| **Precision–Recall Curves** (`02_eval.png`) | Compares how accurately `Isolation Forest` and `One-Class SVM` flag `RUL <= 30`. | Curves closer to top-right (`AP` near `1.0`) mean fewer false alarms at high recall. | Both detectors score `AP ~0.89–0.90` without seeing failure labels. |
+| **Trajectory Plot** — Engine #71 (`02_eval.png`) | Tracks one unseen engine's anomaly score cycle-by-cycle toward failure. | Score rising above baseline *before* the red dashed `RUL = 30` line = early warning. | Anomaly score climbs sharply ahead of `RUL = 30`. |
+
 ![EDA Diagnostics](./outputs/01_eda.png)
 ![Evaluation Diagnostics](./outputs/02_eval.png)
