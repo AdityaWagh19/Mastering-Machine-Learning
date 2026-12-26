@@ -155,3 +155,24 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `03-Classification/walkthrough.ipynb`):
+
+| Classifier | PR-AUC | ROC-AUC | F1 | Balanced Accuracy |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | 0.5612 | 0.8032 | **0.4511** | **0.7058** |
+| **KNN (k=7)** | 0.2959 | 0.6212 | 0.1754 | 0.5431 |
+| **Gaussian NB** | 0.3193 | 0.7032 | 0.3735 | 0.6516 |
+| **SVM (RBF)** | **0.5678** | **0.8160** | 0.4348 | 0.6454 |
+| **Decision Tree** | 0.3282 | 0.6527 | 0.4425 | 0.6830 |
+
+- **Key Takeaway:** `SVM (RBF)` leads on ranking metrics (`PR-AUC = 0.5678`, `ROC-AUC = 0.8160`), while `Logistic Regression` achieves the strongest thresholded balance (`F1 = 0.4511`, `Balanced Acc = 0.7058`).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
