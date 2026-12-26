@@ -160,3 +160,24 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `AB_NYC_2019.csv` (`48,895 × 16` raw rows, `02-Regression/walkthrough.ipynb`):
+
+| Model | RMSE (log) | MAE (log) | R² (log) | RMSE (USD) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Linear (OLS)** | 0.4535 | 0.3412 | 0.5383 | **97.50** |
+| **Polynomial (Deg 2)** | **0.4392** | **0.3272** | **0.5671** | 343.75 |
+| **Ridge (L2)** | 0.4393 | 0.3273 | 0.5669 | 347.18 |
+| **Lasso (L1)** | 0.4402 | 0.3282 | 0.5652 | 279.28 |
+| **ElasticNet (L1 + L2)** | 0.4402 | 0.3282 | 0.5651 | 276.62 |
+
+- **Key Takeaway:** Degree-2 polynomial & regularized models improve log-space fit (`R²` rises from `0.5383` to `0.5671`), while `Lasso`/`ElasticNet` dampens extreme tail predictions when exponentiated back to USD (`rmse_usd` drops from `$343.75` to `$276.62`).
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)

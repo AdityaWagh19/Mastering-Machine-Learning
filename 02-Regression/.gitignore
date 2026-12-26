@@ -1,9 +1,7 @@
 .venv/
 venv/
-data/raw/*.csv
-data/raw/*.zip
-data/processed/*.csv
-data/processed/*.parquet
+data/raw/*
+data/processed/*
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/

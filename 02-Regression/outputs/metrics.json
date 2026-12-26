@@ -1,0 +1,32 @@
+{
+  "Linear (OLS)": {
+    "rmse_log": 0.4535,
+    "mae_log": 0.3412,
+    "r2_log": 0.5383,
+    "rmse_usd": 97.5
+  },
+  "Polynomial (Deg 2)": {
+    "rmse_log": 0.4392,
+    "mae_log": 0.3272,
+    "r2_log": 0.5671,
+    "rmse_usd": 343.75
+  },
+  "Ridge (L2)": {
+    "rmse_log": 0.4393,
+    "mae_log": 0.3273,
+    "r2_log": 0.5669,
+    "rmse_usd": 347.18
+  },
+  "Lasso (L1)": {
+    "rmse_log": 0.4402,
+    "mae_log": 0.3282,
+    "r2_log": 0.5652,
+    "rmse_usd": 279.28
+  },
+  "ElasticNet": {
+    "rmse_log": 0.4402,
+    "mae_log": 0.3282,
+    "r2_log": 0.5651,
+    "rmse_usd": 276.62
+  }
+}
