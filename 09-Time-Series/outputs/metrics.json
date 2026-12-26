@@ -1,0 +1,17 @@
+{
+  "ARIMA(2,1,2)": {
+    "rmse_mw": 7734.32,
+    "mae_mw": 6110.58,
+    "mape_pct": 16.94
+  },
+  "SARIMA": {
+    "rmse_mw": 9397.27,
+    "mae_mw": 7657.67,
+    "mape_pct": 21.47
+  },
+  "Prophet": {
+    "rmse_mw": 3407.14,
+    "mae_mw": 2692.26,
+    "mape_pct": 8.22
+  }
+}

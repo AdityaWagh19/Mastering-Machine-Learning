@@ -134,3 +134,22 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
     </tr>
   </tbody>
 </table>
+
+---
+
+## 7. Experimental Results
+
+Executed end-to-end on `PJME_hourly.csv` (resampled daily from `2014-01-01`, 90-day chronological holdout, `09-Time-Series/walkthrough.ipynb`):
+
+| Forecaster | RMSE (MW) | MAE (MW) | MAPE (%) |
+| :--- | :---: | :---: | :---: |
+| **ARIMA(2,1,2)** | 7734.32 | 6110.58 | 16.94% |
+| **SARIMA(1,1,1)(1,1,1,7)** | 9397.27 | 7657.67 | 21.47% |
+| **Prophet** | **3407.14** | **2692.26** | **8.22%** |
+
+- **Key Takeaway:** `Prophet` cuts 90-day forecast error by more than half (`MAPE = 8.22%` vs. `16.94%` for ARIMA) because its Fourier terms capture both weekly and annual seasonal demand peaks simultaneously.
+
+### Diagnostic Visualizations
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
