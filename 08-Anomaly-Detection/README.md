@@ -5,8 +5,12 @@ Detects impending turbofan jet-engine failure (`RUL <= 30` cycles) across **NASA
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`behrad3d/nasa-cmaps`](https://www.kaggle.com/datasets/behrad3d/nasa-cmaps) |
+| **Subset** | `train_FD001.txt` (100 engines run-to-failure, 21 sensors + 3 operational settings) |
+| **Protocol** | Unsupervised training strictly on healthy early-life cycles (`RUL > 100`, units 1–70); evaluated on full trajectories of units 71–100 against `RUL <= 30` |
 
 ---
 
@@ -55,7 +59,13 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Detector | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Isolation Forest** | Standardized active sensor telemetry (trained on `RUL > 100` only) | Non-constant turbofan sensors (`s2..s21`) across healthy cycles | Continuous anomaly score (path-length) | Early degradation warning score + PR-AUC / ROC-AUC vs `RUL <= 30` |
+| **One-Class SVM (RBF)** | Standardized active sensor telemetry (trained on `RUL > 100` only) | Same healthy baseline sensors mapped into RBF kernel space | Continuous anomaly score (margin distance) | Nonlinear normal-envelope score + PR-AUC / ROC-AUC vs `RUL <= 30` |
+
+**Key Design Choices:**
+- **Healthy-Only Training (`RUL > 100`) vs. Supervised Classification:** Simulates real predictive maintenance where failure labels are unavailable at training time; detectors learn healthy operation only.
+- **Dropping Zero-Variance Sensors:** Constant sensors carry zero information and cause division-by-zero or redundant splits.
 
 ---
 
@@ -192,4 +202,3 @@ Executed end-to-end on `train_FD001.txt` (trained strictly on healthy cycles `RU
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

@@ -5,8 +5,12 @@ Benchmarks parallel bagging (**Random Forest**) against sequential boosting (**A
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`wordsforthewise/lending-club`](https://www.kaggle.com/datasets/wordsforthewise/lending-club) |
+| **Target** | `loan_status` (`Charged Off` = 1, `Fully Paid` = 0) |
+| **Features** | Origination-time borrower & credit attributes (`loan_amnt`, `int_rate`, `dti`, `fico_range_low`, `revol_util`, `grade`, `purpose`) |
 
 ---
 
@@ -63,7 +67,15 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Ensemble | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Random Forest** | Median-imputed numeric + Ordinal-encoded categoricals | 18 origination features (`loan_amnt`, `int_rate`, `dti`, `fico_range_low`, `term_months`, `emp_years`, `grade`, etc.) | Binary label (`0/1`) + tree-averaged probability | Parallel variance-reduced default risk score (`class_weight='balanced'`) |
+| **AdaBoost** | Same imputed & ordinal-encoded matrix | Same origination features with adaptive sample reweighting | Binary label (`0/1`) + weighted vote | Sequential stump-based default classifier |
+| **Gradient Boosting (GBM)** | Same imputed & ordinal-encoded matrix | Same origination features; trees fit negative log-loss gradients | Binary label (`0/1`) + additive probability | Bias-reduced sequential default prediction |
+| **XGBoost** | Same imputed & ordinal-encoded matrix | Same features + `scale_pos_weight` & $L_1/L_2$ leaf regularization | Binary label (`0/1`) + regularized probability | Fast, regularized default risk score + feature importances |
+
+**Key Design Choices:**
+- **OrdinalEncoder vs. One-Hot Encoding:** Tree ensembles split on thresholds and handle compact integer-coded categories (`grade`, `purpose`) efficiently without blowing up dimensionality.
+- **Origination-Time Features Only:** Post-origination columns (e.g., `total_pymnt`, `recoveries`) are excluded to prevent target leakage.
 
 ---
 
@@ -224,4 +236,3 @@ Executed end-to-end on `accepted_2007_to_2018Q4.csv.gz` (80,000-loan stratified 
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

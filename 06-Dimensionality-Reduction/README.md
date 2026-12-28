@@ -5,8 +5,12 @@ Compresses `561` smartphone inertial sensor features across `10,299` subject-dis
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`uciml/human-activity-recognition-with-smartphones`](https://www.kaggle.com/datasets/uciml/human-activity-recognition-with-smartphones) |
+| **Dimensions** | `train.csv` (7,352 × 563), `test.csv` (2,947 × 563) |
+| **Classes (6)** | `WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS`, `SITTING`, `STANDING`, `LAYING` |
 
 ---
 
@@ -58,7 +62,15 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Projection | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Full Baseline (561-D)** | Standardized 561-D sensor matrix | All accelerometer & gyroscope time/frequency features | Downstream class label (`0..5`) | Reference Logistic Regression accuracy on uncompressed data |
+| **PCA (95% Var & 2D)** | Standardized 561-D sensor matrix (unsupervised) | Orthogonal directions maximizing total variance | Compressed matrix (~100-D) + 2D coords | Noise-filtered features, downstream accuracy & 2D scatter |
+| **LDA (5-D & 2D)** | Standardized 561-D matrix + `Activity` labels (supervised) | Fisher discriminant axes maximizing class separation | 5-D discriminant features + 2D coords | Compact supervised embedding preserving near-full accuracy |
+| **t-SNE (2D Manifold)** | 50-D PCA pre-reduced sensor features | Pairwise neighborhood probabilities via Student-$t$ kernel | 2D visualization coordinates | Sharp nonlinear 2D activity cluster map + silhouette score |
+
+**Key Design Choices:**
+- **PCA(50) Before t-SNE vs. Raw 561-D t-SNE:** Pre-reducing to 50 PCs removes high-dimensional sensor noise and speeds up pairwise distance computation without losing local manifold structure.
+- **Subject-Disjoint Split (`train.csv` / `test.csv`):** Prevents the same person's motion signature from appearing in both train and test.
 
 ---
 
@@ -191,4 +203,3 @@ Executed end-to-end on UCI HAR (`train.csv` `7,352 × 563`, `test.csv` `2,947 ×
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

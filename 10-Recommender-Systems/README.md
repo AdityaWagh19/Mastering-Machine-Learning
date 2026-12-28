@@ -5,8 +5,12 @@ Combines **Content-Based Filtering (TF-IDF + Cosine)** with **Collaborative Filt
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`CooperUnion/anime-recommendations-database`](https://www.kaggle.com/datasets/CooperUnion/anime-recommendations-database) |
+| **Files** | `anime.csv` (12,294 titles) + `rating.csv` (7.8M user-anime ratings; `-1` = watched without explicit rating) |
+| **Evaluation** | Held-out explicit ratings (1–10) evaluated via **RMSE** and **MAE** against a user-mean baseline |
 
 ---
 
@@ -49,7 +53,14 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Method | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Content-Based (TF-IDF + Cosine)** | Item text metadata corpus | Anime `genre` + `type` tokens vectorized via TF-IDF | Ranked top-$K$ similar titles | Cold-start-safe recommendations ("More Like This") |
+| **User-Mean Baseline** | Explicit user–item ratings (`1–10`) | Per-user historical mean rating $\mu_u$ | Predicted rating $\hat{r}_{ui} \in [1, 10]$ | Reference RMSE / MAE benchmark |
+| **Truncated SVD (`k=40`)** | Mean-centered sparse rating matrix ($R - \mu_u$) | Active users ($\ge 50$ ratings) & popular anime ($\ge 100$ ratings) | Predicted rating $\hat{r}_{ui} \in [1, 10]$ | Latent-factor personalized rating predictions beating user-mean |
+
+**Key Design Choices:**
+- **Cosine Similarity vs. Euclidean Distance (TF-IDF):** Cosine measures angle/overlap regardless of how many genres a title has, avoiding bias toward long genre lists.
+- **User Mean-Centering Before SVD:** Removes personal rating bias (generous vs. harsh raters) so latent factors model relative preference rather than baseline offset.
 
 ---
 
@@ -192,4 +203,3 @@ Executed end-to-end on `anime.csv` + `rating.csv` (`300k` sampled explicit ratin
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

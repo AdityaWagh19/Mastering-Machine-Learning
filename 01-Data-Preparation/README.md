@@ -5,8 +5,13 @@ Predicts hotel booking cancellations without target leakage across `119,390` rea
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
+| **Dimensions** | 119,390 rows × 32 columns (`hotel_bookings.csv`) |
+| **Target** | `is_canceled` (`1` = canceled ~37.0%, `0` = not canceled ~63.0%) |
+| **Key Challenges** | Informative missingness (`agent`, `company`), impossible zero-guest records, extreme `adr` outliers, post-outcome target leakage (`reservation_status`), high-cardinality `country` |
 
 ---
 
@@ -68,7 +73,16 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Strategy | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Baseline (Logistic Regression)** | Cleaned, Robust-scaled numeric + One-Hot categoricals | Lead time, ADR, guests, nights, `has_agent`, `has_company`, `prev_cancel_ratio`, top-15 country | Binary label (`0/1`) + probability | Baseline cancellation risk without resampling (`best_prep_pipeline.joblib` if best) |
+| **Class-Weighted Logistic** | Same scaled & encoded train matrix + inverse class weights | Same features; minority class mistakes weighted higher | Binary label (`0/1`) + probability | Recall-boosted predictions without generating synthetic rows |
+| **SMOTE (Inside Pipeline)** | Same matrix; synthetic minority interpolation on train folds only | Same features + convex combinations of $k$-NN minority pairs | Binary label (`0/1`) + probability | Smoothed minority boundary evaluated via PR-AUC & F1 |
+| **Random Undersampling** | Majority class downsampled to match minority count | Balanced subset of training rows | Binary label (`0/1`) + probability | Fast baseline trading majority-class coverage for class balance |
+
+**Key Design Choices:**
+- **RobustScaler vs. StandardScaler / MinMaxScaler:** Chosen because `adr` and `lead_time` have extreme outliers; median/IQR scaling prevents a few luxury or erroneous bookings from compressing normal rows.
+- **PR-AUC vs. Accuracy:** Under ~37% cancellation skew, PR-AUC directly measures minority precision–recall trade-offs instead of rewarding majority-class accuracy.
+- **SMOTE Inside `imblearn.pipeline.Pipeline`:** Resampling before splitting or outside CV leaks synthetic neighbors into validation folds.
 
 ---
 
@@ -248,4 +262,3 @@ Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

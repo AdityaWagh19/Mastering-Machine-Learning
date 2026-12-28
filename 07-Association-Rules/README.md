@@ -5,8 +5,12 @@ Discovers frequent product bundles and cross-sell rules across `30,739` cleaned 
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`mashlyn/online-retail-ii-uci`](https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci) |
+| **Scale** | ~1,067,371 transaction lines (2009–2011 UK online retail) |
+| **Cleaning** | Removes credit cancellations (`C` prefix), non-positive `Quantity`/`Price`, and non-product fees (`POST`, `DOT`, `M`) |
 
 ---
 
@@ -54,7 +58,13 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Algorithm | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Apriori** | Boolean `Invoice × Product` incidence matrix | Top 200 UK retail products across cleaned non-cancelled invoices | Frequent itemsets (`min_support=0.02`) | Level-wise frequent itemsets + baseline runtime (seconds) |
+| **FP-Growth** | Boolean `Invoice × Product` incidence matrix | Same binary basket matrix compressed into an FP-Tree | Frequent itemsets + `If X -> Then Y` rules | Identical itemsets (faster) + rules filtered by `lift >= 1.5` |
+
+**Key Design Choices:**
+- **Lift vs. Confidence Alone:** High-frequency items (e.g., popular bags) inflate Confidence even when items are bought independently; Lift divides by $P(Y)$ to isolate true co-occurrence.
+- **Top-200 UK Products & Removing `POST`/`DOT`:** Eliminates shipping fees and long-tail noise so rules reflect genuine product bundling.
 
 ---
 
@@ -186,4 +196,3 @@ Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-

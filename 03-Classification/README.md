@@ -5,8 +5,12 @@ Predicts employee attrition across `1,470` IBM HR records (`~16.1%` positive cla
 ---
 
 ## 1. Dataset Card
+
 | Property | Detail |
-| :
+| :--- | :--- |
+| **Source** | Kaggle — [`pavansubhasht/ibm-hr-analytics-attrition-dataset`](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) |
+| **Dimensions** | 1,470 rows × 35 columns |
+| **Target** | `Attrition` (`Yes` = 1, `No` = 0; ~16.1% positive class) |
 
 ---
 
@@ -67,7 +71,16 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Classifier | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :
+| :--- | :--- | :--- | :--- | :--- |
+| **Logistic Regression** | Standardized numeric + One-Hot categoricals | Age, income, overtime, tenure, satisfaction, department, role | Binary label (`0/1`) + probability | Interpretable linear attrition probability (`class_weight='balanced'`) |
+| **K-Nearest Neighbors (`k=7`)** | Standardized numeric + One-Hot categoricals | Distance-weighted 7 nearest employees in Euclidean space | Binary label (`0/1`) + vote probability | Local neighborhood attrition classification |
+| **Gaussian Naive Bayes** | Standardized numeric + One-Hot categoricals | Per-class Gaussian mean/variance assuming feature independence | Binary label (`0/1`) + posterior | Ultra-fast probabilistic attrition baseline |
+| **SVM (RBF Kernel)** | Standardized numeric + One-Hot categoricals | Nonlinear radial kernel similarity between employee profiles | Binary label (`0/1`) + Platt probability | Maximum-margin nonlinear attrition boundary |
+| **Decision Tree (`max_depth=5`)** | Standardized numeric + One-Hot categoricals | Axis-aligned threshold rules minimizing Gini impurity | Binary label (`0/1`) + leaf ratio | Human-readable `if-else` attrition rules |
+
+**Key Design Choices:**
+- **StandardScaler vs. Unscaled Features:** Mandatory for KNN (Euclidean distance) and SVM (RBF kernel $\|x - x'\|^2$) so `MonthlyIncome` (thousands) does not drown out `JobLevel` (1–5). Trees are scale-invariant but share the unified `ColumnTransformer`.
+- **ROC-AUC & PR-AUC vs. Accuracy:** With ~16.1% attrition, predicting "No" for everyone gives ~83.9% accuracy; PR-AUC and Balanced Accuracy expose minority-class performance.
 
 ---
 
@@ -237,4 +250,3 @@ Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `
 ## 10. Setup & Execution
 
 Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
-
