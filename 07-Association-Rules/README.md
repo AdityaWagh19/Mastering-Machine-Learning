@@ -1,16 +1,12 @@
 # 07-Association-Rules: UK E-Commerce Market Basket Mining
 
-End-to-end frequent itemset mining and association rule discovery comparing **Apriori** and **FP-Growth** on **Online Retail II (UCI)** (`~1M` UK e-commerce invoice lines).
+Discovers frequent product bundles and cross-sell rules across `30,739` cleaned UK e-commerce invoices (`200` top products) from **Online Retail II**. Compares **Apriori** against **FP-Growth** under identical thresholds (`min_support = 0.02`, `lift >= 1.5`). **Headline result:** Both mine the exact same `228` itemsets and `124` high-lift rules, with `FP-Growth` finishing faster (`5.90s` vs. `6.85s`).
 
 ---
 
 ## 1. Dataset Card
-
 | Property | Detail |
-| :--- | :--- |
-| **Source** | Kaggle — [`mashlyn/online-retail-ii-uci`](https://www.kaggle.com/datasets/mashlyn/online-retail-ii-uci) |
-| **Scale** | ~1,067,371 transaction lines (2009–2011 UK online retail) |
-| **Cleaning** | Removes credit cancellations (`C` prefix), non-positive `Quantity`/`Price`, and non-product fees (`POST`, `DOT`, `M`) |
+| :
 
 ---
 
@@ -37,6 +33,10 @@ For an implication $X \Rightarrow Y$ (where $X \cap Y = \emptyset$):
 - **Disadvantages:** The FP-Tree must fit in memory; slightly more complex tree structure to inspect.
 - **When to use:** Production market-basket analysis, cross-sell bundling, and large transaction logs.
 
+### 2.4 Practical Extensions (Rule Pruning & Negative Lift)
+- **Beyond Lift (Conviction & Leverage):** `leverage` measures $\text{supp}(X \cup Y) - \text{supp}(X)\text{supp}(Y)$ (bounded, additive); `conviction` emphasizes implication directionality ($X \Rightarrow Y$ vs. $Y \Rightarrow X$).
+- **Spurious / Negative Association:** Rules with `lift < 1.0` denote substitutes or mutually exclusive purchases, while `lift == 1.0` implies statistical independence.
+
 ---
 
 ## 3. Pipeline Architecture
@@ -54,22 +54,70 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Algorithm | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :--- | :--- | :--- | :--- | :--- |
-| **Apriori** | Boolean `Invoice × Product` incidence matrix | Top 200 UK retail products across cleaned non-cancelled invoices | Frequent itemsets (`min_support=0.02`) | Level-wise frequent itemsets + baseline runtime (seconds) |
-| **FP-Growth** | Boolean `Invoice × Product` incidence matrix | Same binary basket matrix compressed into an FP-Tree | Frequent itemsets + `If X -> Then Y` rules | Identical itemsets (faster) + rules filtered by `lift >= 1.5` |
-
-**Key Design Choices:**
-- **Lift vs. Confidence Alone:** High-frequency items (e.g., popular bags) inflate Confidence even when items are bought independently; Lift divides by $P(Y)$ to isolate true co-occurrence.
-- **Top-200 UK Products & Removing `POST`/`DOT`:** Eliminates shipping fees and long-tail noise so rules reflect genuine product bundling.
+| :
 
 ---
 
-## 5. Setup & Execution
+## 5. Complexity & Model Assumptions
 
-Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+| Algorithm | Time Complexity | Memory / Space | Database Scans | Output Guarantee |
+| :--- | :---: | :---: | :---: | :--- |
+| **Apriori** | Exponential worst-case $O(2^{|\mathcal{I}|})$ | High (stores candidate lists $C_k$) | $k_{\max}$ scans | **Exact** frequent itemsets |
+| **FP-Growth** | Linear-ish in compact FP-Tree size | Medium (prefix tree in RAM) | **2 scans** | **Exact** (identical to Apriori) |
+
 ---
 
-## 6. Key Terms & Concepts
+## 6. Experimental Results & Diagnostic Visualizations
+
+Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top products, `07-Association-Rules/walkthrough.ipynb`):
+
+| Algorithm | Runtime (s) | Frequent Itemsets (`min_support = 0.02`) | Association Rules (`lift >= 1.5`) |
+| :--- | :---: | :---: | :---: |
+| **Apriori** | 6.8543 | 228 | 124 |
+| **FP-Growth** | **5.9043** | 228 | 124 |
+
+- **Key Takeaway:** `FP-Growth` discovers the exact same `228` frequent itemsets and `124` high-lift rules (`lift >= 1.5`) as `Apriori` in less time (`5.90s` vs. `6.85s`) by avoiding candidate generation.
+
+### Why Did X Happen?
+- **Why was `FP-Growth` faster (`5.90s` vs. `6.85s`) on `30,739` invoices, and when would the gap be huge?** Both return identical itemsets, but FP-Growth avoids generating candidate pairs level-by-level. At `min_support = 0.02` on 200 items, the gap is ~14%; lowering `min_support` to `0.005` on thousands of SKUs makes Apriori exponentially slower while FP-Growth stays tractable.
+
+### Diagnostic Visualizations
+
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Horizontal Bar Chart** — Top Products (`01_eda.png`) | Inspects the most frequently bought items after cleaning cancellations and fees. | Longer bars = items appearing in more UK invoices. | Popular giftware/cake-stand items dominate, confirming clean product names. |
+| **Runtime Bar Chart** (`02_eval.png`) | Compares speed of `Apriori` vs. `FP-Growth` on the exact same baskets. | Shorter bar = faster mining algorithm. | `FP-Growth` (`5.90s`) beats `Apriori` (`6.85s`) by skipping candidate generation. |
+| **Scatter Plot** — Support vs. Confidence (`02_eval.png`) | Inspects the quality of all `124` discovered rules at once. | Right = more frequent (`support`), up = more reliable (`confidence`), brighter yellow = stronger `lift`. | Top-right bright dots are the strongest, most frequent product bundles. |
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
+
+---
+
+## 7. Hyperparameter Guide, Limitations & Production Notes
+
+| Knob | What Raising It Does | Effect on Rules |
+| :--- | :--- | :--- |
+| **`min_support`** | Requires itemsets to appear more often | Faster runtime, fewer rare/niche bundles |
+| **`min_threshold` (`lift`)** | Demands stronger co-occurrence above chance | Higher-signal cross-sell rules, fewer total rules |
+
+- **Business Value:** Powers "Frequently Bought Together" carousels, bundle discounts, and warehouse co-location.
+- **Limitations & Next Steps:** Restricted to UK top-200 items and ignores purchase **sequence/order**; next steps include country-level segmentation and sequential pattern mining (PrefixSpan).
+
+---
+
+## 8. Interview / Viva Q&A
+
+1. **Why can high `Confidence` alone mislead you?**
+   If item $Y$ appears in 80% of all baskets (e.g., a shopping bag), `conf(X -> Y)` will be ~80% even when $X$ and $Y$ are completely independent. `Lift` divides by $P(Y)$ to expose this.
+2. **State the downward-closure (anti-monotonicity) property.**
+   Any non-empty subset of a frequent itemset must also be frequent—equivalently, no superset of an infrequent itemset can be frequent.
+3. **Why did we remove `POST`, `DOT`, `M`, and `C`-prefixed invoices?**
+   Those are postage/manual fee lines and cancelled orders—leaving them creates useless rules like `{product} -> {POST}`.
+
+---
+
+## 9. Key Terms & Concepts
 
 <table>
   <thead>
@@ -120,29 +168,22 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
       <td><strong>FP-Tree</strong> <em>(FP-Growth)</em></td>
       <td>Compresses baskets into a prefix tree in 2 scans, avoiding candidate pairs.</td>
     </tr>
+    <tr>
+      <td><strong>Rule Metrics</strong></td>
+      <td><strong>Leverage</strong></td>
+      <td>Difference between observed and expected joint support; 0 means independence.</td>
+    </tr>
+    <tr>
+      <td><strong>Algorithmic Trade-off</strong></td>
+      <td><strong>Sequential Patterns</strong></td>
+      <td>Tracks ordered purchases over time (unlike unordered market baskets).</td>
+    </tr>
   </tbody>
 </table>
 
 ---
 
-## 7. Experimental Results
+## 10. Setup & Execution
 
-Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top products, `07-Association-Rules/walkthrough.ipynb`):
+Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
 
-| Algorithm | Runtime (s) | Frequent Itemsets (`min_support = 0.02`) | Association Rules (`lift >= 1.5`) |
-| :--- | :---: | :---: | :---: |
-| **Apriori** | 6.8543 | 228 | 124 |
-| **FP-Growth** | **5.9043** | 228 | 124 |
-
-- **Key Takeaway:** `FP-Growth` discovers the exact same `228` frequent itemsets and `124` high-lift rules (`lift >= 1.5`) as `Apriori` in less time (`5.90s` vs. `6.85s`) by avoiding candidate generation.
-
-### Diagnostic Visualizations
-
-| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
-| :--- | :--- | :--- | :--- |
-| **Horizontal Bar Chart** — Top Products (`01_eda.png`) | Inspects the most frequently bought items after cleaning cancellations and fees. | Longer bars = items appearing in more UK invoices. | Popular giftware/cake-stand items dominate, confirming clean product names. |
-| **Runtime Bar Chart** (`02_eval.png`) | Compares speed of `Apriori` vs. `FP-Growth` on the exact same baskets. | Shorter bar = faster mining algorithm. | `FP-Growth` (`5.90s`) beats `Apriori` (`6.85s`) by skipping candidate generation. |
-| **Scatter Plot** — Support vs. Confidence (`02_eval.png`) | Inspects the quality of all `124` discovered rules at once. | Right = more frequent (`support`), up = more reliable (`confidence`), brighter yellow = stronger `lift`. | Top-right bright dots are the strongest, most frequent product bundles. |
-
-![EDA Diagnostics](./outputs/01_eda.png)
-![Evaluation Diagnostics](./outputs/02_eval.png)

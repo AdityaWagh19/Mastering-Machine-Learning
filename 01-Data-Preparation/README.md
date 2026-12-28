@@ -1,17 +1,12 @@
 # 01-Data-Preparation: Hotel Booking Cancellation Pipeline
 
-An end-to-end, leakage-free data preparation and class-imbalance benchmark on the **Hotel Booking Demand** dataset (`119,390` bookings).
+Predicts hotel booking cancellations without target leakage across `119,390` real-world reservation records. Compares **Baseline**, **Class-Weighted**, **SMOTE (inside pipeline)**, and **Random Undersampling** using 5-fold-safe preprocessing. **Headline result:** Baseline Logistic Regression leads ranking (`PR-AUC = 0.7002`), while **SMOTE** lifts `F1` from `0.5811` to `0.6460` and `Balanced Accuracy` to `0.7717`.
 
 ---
 
 ## 1. Dataset Card
-
 | Property | Detail |
-| :--- | :--- |
-| **Source** | Kaggle — [`jessemostipak/hotel-booking-demand`](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) |
-| **Dimensions** | 119,390 rows × 32 columns (`hotel_bookings.csv`) |
-| **Target** | `is_canceled` (`1` = canceled ~37.0%, `0` = not canceled ~63.0%) |
-| **Key Challenges** | Informative missingness (`agent`, `company`), impossible zero-guest records, extreme `adr` outliers, post-outcome target leakage (`reservation_status`), high-cardinality `country` |
+| :
 
 ---
 
@@ -50,6 +45,10 @@ An end-to-end, leakage-free data preparation and class-imbalance benchmark on th
   - *How it works:* Randomly drops majority-class rows until classes are balanced.
   - *Pros:* Very fast training on massive datasets. *Cons:* Discards potentially useful majority-class information.
 
+### 2.5 Broader ML Landscape Concepts (Batch vs. Online, Data Mismatch)
+- **Batch vs. Online Learning:** Here we train in **batch (offline)** mode on static CSV snapshots. In production reservation portals, **online/incremental learning** (e.g., `SGDClassifier.partial_fit`) updates weights continuously as new bookings arrive.
+- **Nonrepresentative Data & Data Mismatch:** Models trained on historical 2015–2017 Portuguese resort/city bookings may degrade if deployed to post-pandemic or different geographic markets (**data mismatch** / covariate shift). Monitoring booking-channel and lead-time distributions detects this early.
+
 ---
 
 ## 3. Pipeline Architecture
@@ -69,25 +68,83 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Strategy | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :--- | :--- | :--- | :--- | :--- |
-| **Baseline (Logistic Regression)** | Cleaned, Robust-scaled numeric + One-Hot categoricals | Lead time, ADR, guests, nights, `has_agent`, `has_company`, `prev_cancel_ratio`, top-15 country | Binary label (`0/1`) + probability | Baseline cancellation risk without resampling (`best_prep_pipeline.joblib` if best) |
-| **Class-Weighted Logistic** | Same scaled & encoded train matrix + inverse class weights | Same features; minority class mistakes weighted higher | Binary label (`0/1`) + probability | Recall-boosted predictions without generating synthetic rows |
-| **SMOTE (Inside Pipeline)** | Same matrix; synthetic minority interpolation on train folds only | Same features + convex combinations of $k$-NN minority pairs | Binary label (`0/1`) + probability | Smoothed minority boundary evaluated via PR-AUC & F1 |
-| **Random Undersampling** | Majority class downsampled to match minority count | Balanced subset of training rows | Binary label (`0/1`) + probability | Fast baseline trading majority-class coverage for class balance |
-
-**Key Design Choices:**
-- **RobustScaler vs. StandardScaler / MinMaxScaler:** Chosen because `adr` and `lead_time` have extreme outliers; median/IQR scaling prevents a few luxury or erroneous bookings from compressing normal rows.
-- **PR-AUC vs. Accuracy:** Under ~37% cancellation skew, PR-AUC directly measures minority precision–recall trade-offs instead of rewarding majority-class accuracy.
-- **SMOTE Inside `imblearn.pipeline.Pipeline`:** Resampling before splitting or outside CV leaks synthetic neighbors into validation folds.
+| :
 
 ---
 
-## 5. Setup & Execution
+## 5. Complexity & Model Assumptions
 
-Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+| Method | Train Time | Inference Time | Space | Key Assumption | Optimum Guarantee |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **RobustScaler + OHE** | $O(n p \log n)$ (median) | $O(p)$ | $O(p)$ | Stationary medians/IQR across train and test | Exact |
+| **Logistic Regression** | $O(n p t)$ | $O(p)$ | $O(p)$ | Linear log-odds boundary; independent observations | **Global** (convex) |
+| **SMOTE ($k$-NN)** | $O(n_{\min}^2 p)$ (or tree) | None (train-only) | $O(n_{\text{syn}} p)$ | Local minority neighborhood is convex and pure | Heuristic |
+| **Random Undersampling** | $O(n_{\text{maj}})$ | None (train-only) | $O(n_{\min} p)$ | Dropped majority rows are representative | Random |
+
 ---
 
-## 6. Key Terms & Concepts
+## 6. Experimental Results & Diagnostic Visualizations
+
+Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-Preparation/walkthrough.ipynb`):
+
+| Strategy | PR-AUC | ROC-AUC | F1 (thr = 0.5) | Balanced Accuracy |
+| :--- | :---: | :---: | :---: | :---: |
+| **Baseline (No Resampling)** | **0.7002** | **0.8544** | 0.5811 | 0.7080 |
+| **Class-Weighted** | 0.6918 | 0.8538 | 0.6454 | 0.7721 |
+| **SMOTE (Inside Pipeline)** | 0.6925 | 0.8539 | **0.6460** | 0.7717 |
+| **Random Undersampling** | 0.6913 | 0.8538 | 0.6456 | **0.7725** |
+
+- **Key Takeaway:** Baseline Logistic Regression achieves the highest ranking score (`PR-AUC = 0.7002`), whereas **SMOTE**, **Class-Weighted**, and **Undersampling** shift the decision boundary at threshold `0.5`, lifting **F1** from `0.5811` to `~0.6460` and **Balanced Accuracy** from `0.7080` to `~0.7725`.
+
+### Why Did X Happen?
+- **Why did Baseline beat SMOTE/Class-Weighted on `PR-AUC` (`0.7002` vs. `0.6925`) yet lose on `F1` (`0.5811` vs. `0.6460`)?** `PR-AUC` evaluates *ranking* across all thresholds, so Logistic Regression trained on true priors ranks cancellations slightly better. At a fixed threshold of `0.5`, however, resampling/reweighting shifts the decision boundary toward predicting `1` more often, boosting **recall** and **F1** (`+0.065`) and **Balanced Accuracy** (`+0.065`).
+- **Why were `SMOTE`, `Class-Weighted`, and `Undersampling` nearly identical?** On a linear model with moderate imbalance (`~37%` positive) and `~70k` training rows, shifting the prior through weights, subsampling, or convex interpolation moves the hyperplane intercept almost identically.
+
+### Diagnostic Visualizations
+
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Horizontal Bar Chart** — Missingness (`01_eda.png`) | Quickly spots which columns have missing values and how severe they are. | Longer bars mean a higher % of blank cells. | `company` (~94%) and `agent` (~14%) are mostly blank because direct bookings have no agent/company. |
+| **Bar Chart** — Target Imbalance (`01_eda.png`) | Checks if canceled and non-canceled bookings are balanced before modeling. | Compares raw row counts of `0` vs. `1`. | ~37% canceled vs. ~63% kept—imbalanced enough that raw accuracy would be misleading. |
+| **Boxplot** — Lead Time (`01_eda.png`) | Compares how early people book for canceled vs. kept stays and exposes outliers. | The box shows the middle 50% of days; the center line is the median; dots above the whiskers are extreme outliers. | Canceled bookings have a higher median lead time and long outlier tails, justifying `RobustScaler`. |
+| **Precision–Recall Curve** (`02_eval.png`) | Shows how well each strategy catches cancellations without false alarms across all thresholds. | Curves closer to the top-right corner are better; `AP` summarizes the area under the curve. | All 4 strategies rank similarly (`AP ~0.69–0.70`), with Baseline slightly highest. |
+| **Confusion Matrix** (`02_eval.png`) | Breaks down exact right and wrong predictions at threshold `0.5`. | Diagonal squares = correct predictions; off-diagonal = false positives and missed cancellations. | Shows the exact count of missed cancellations vs. false alarms. |
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
+
+---
+
+## 7. Hyperparameter Guide, Limitations & Production Notes
+
+| Knob | What Raising It Does | Bias–Variance Effect |
+| :--- | :--- | :--- |
+| **`C` (Logistic Regression)** | Weakens $L_2$ regularization | Lower bias, higher variance |
+| **`k_neighbors` (SMOTE)** | Interpolates over wider minority neighborhoods | Smoother boundary, risk of crossing into majority class |
+| **Decision Threshold (`0.5`)** | Demands higher probability to predict cancellation | Higher precision, lower recall |
+
+- **Hyperparameter Tuning:** Use `GridSearchCV` for small discrete grids (e.g., `C` and threshold) or `RandomizedSearchCV` when tuning SMOTE `k_neighbors` + classifier parameters together.
+- **Business Cost of Errors:** A **False Negative** (missed cancellation) leaves a room empty (lost nightly revenue); a **False Positive** triggers unnecessary overbooking or retention discounts.
+- **Limitations & Next Steps:** Only Logistic Regression was used to isolate preprocessing effects; next steps include threshold tuning on a validation set, testing tree ensembles, and monitoring `country`/`lead_time` drift over time.
+
+---
+
+## 8. Interview / Viva Q&A
+
+1. **Why is `reservation_status` dropped before splitting?**
+   It is recorded *after* a booking checks out or cancels (post-outcome target leakage). Including it yields near-100% offline accuracy that fails at booking time.
+2. **Why must `SMOTE` live inside `imblearn.pipeline.Pipeline`?**
+   If run before splitting or cross-validation, synthetic points generated from validation-fold neighbors leak into training folds and inflate CV metrics.
+3. **Why keep `has_agent` / `has_company` flags before filling `0`?**
+   Missingness here is **MNAR / informative**: `NULL` means a direct booking rather than a random missing ID. Flags preserve that distinction.
+4. **Why prefer `PR-AUC` over `Accuracy` for imbalanced targets?**
+   Accuracy rewards predicting the majority class; `PR-AUC` focuses directly on precision and recall of the minority positive class across thresholds.
+5. **When would you prefer `Class Weighting` over `SMOTE`?**
+   On large datasets or linear models where synthetic interpolation adds compute and noise with little ranking gain.
+
+---
+
+## 9. Key Terms & Concepts
 
 <table>
   <thead>
@@ -168,33 +225,27 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
       <td><strong>Balanced Accuracy</strong></td>
       <td>Average of recall across positive and negative classes (½(TPR + TNR)).</td>
     </tr>
+    <tr>
+      <td><strong>ML Landscape</strong></td>
+      <td><strong>Batch vs. Online Learning</strong></td>
+      <td>Batch trains on static snapshots (<em>used here</em>); online updates incrementally per new event.</td>
+    </tr>
+    <tr>
+      <td><strong>ML Landscape</strong></td>
+      <td><strong>Data Mismatch</strong></td>
+      <td>Distribution gap between historical training data and real production traffic.</td>
+    </tr>
+    <tr>
+      <td><strong>Model Selection</strong></td>
+      <td><strong>Grid vs. Randomized Search</strong></td>
+      <td>Exhaustive grid over few knobs vs. random sampling over large continuous hyperparameter spaces.</td>
+    </tr>
   </tbody>
 </table>
 
 ---
 
-## 7. Experimental Results
+## 10. Setup & Execution
 
-Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-Preparation/walkthrough.ipynb`):
+Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
 
-| Strategy | PR-AUC | ROC-AUC | F1 (thr = 0.5) | Balanced Accuracy |
-| :--- | :---: | :---: | :---: | :---: |
-| **Baseline (No Resampling)** | **0.7002** | **0.8544** | 0.5811 | 0.7080 |
-| **Class-Weighted** | 0.6918 | 0.8538 | 0.6454 | 0.7721 |
-| **SMOTE (Inside Pipeline)** | 0.6925 | 0.8539 | **0.6460** | 0.7717 |
-| **Random Undersampling** | 0.6913 | 0.8538 | 0.6456 | **0.7725** |
-
-- **Key Takeaway:** Baseline Logistic Regression achieves the highest ranking score (`PR-AUC = 0.7002`), whereas **SMOTE**, **Class-Weighted**, and **Undersampling** shift the decision boundary at threshold `0.5`, lifting **F1** from `0.5811` to `~0.6460` and **Balanced Accuracy** from `0.7080` to `~0.7725`.
-
-### Diagnostic Visualizations
-
-| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
-| :--- | :--- | :--- | :--- |
-| **Horizontal Bar Chart** — Missingness (`01_eda.png`) | Quickly spots which columns have missing values and how severe they are. | Longer bars mean a higher % of blank cells. | `company` (~94%) and `agent` (~14%) are mostly blank because direct bookings have no agent/company. |
-| **Bar Chart** — Target Imbalance (`01_eda.png`) | Checks if canceled and non-canceled bookings are balanced before modeling. | Compares raw row counts of `0` vs. `1`. | ~37% canceled vs. ~63% kept—imbalanced enough that raw accuracy would be misleading. |
-| **Boxplot** — Lead Time (`01_eda.png`) | Compares how early people book for canceled vs. kept stays and exposes outliers. | The box shows the middle 50% of days; the center line is the median; dots above the whiskers are extreme outliers. | Canceled bookings have a higher median lead time and long outlier tails, justifying `RobustScaler`. |
-| **Precision–Recall Curve** (`02_eval.png`) | Shows how well each strategy catches cancellations without false alarms across all thresholds. | Curves closer to the top-right corner are better; `AP` summarizes the area under the curve. | All 4 strategies rank similarly (`AP ~0.69–0.70`), with Baseline slightly highest. |
-| **Confusion Matrix** (`02_eval.png`) | Breaks down exact right and wrong predictions at threshold `0.5`. | Diagonal squares = correct predictions; off-diagonal = false positives and missed cancellations. | Shows the exact count of missed cancellations vs. false alarms. |
-
-![EDA Diagnostics](./outputs/01_eda.png)
-![Evaluation Diagnostics](./outputs/02_eval.png)

@@ -1,16 +1,12 @@
 # 03-Classification: IBM HR Employee Attrition
 
-End-to-end comparison of five classical supervised classifiers on **IBM HR Analytics Employee Attrition** (`1,470` employees, ~16.1% attrition rate).
+Predicts employee attrition across `1,470` IBM HR records (`~16.1%` positive class). Compares **Logistic Regression**, **KNN**, **Gaussian Naive Bayes**, **SVM (RBF)**, and **Decision Tree (CART)** on a unified scaled pipeline. **Headline result:** `SVM (RBF)` leads ranking (`PR-AUC = 0.5678`, `ROC-AUC = 0.8160`), while `Logistic Regression` leads thresholded balance (`F1 = 0.4511`, `Balanced Acc = 0.7058`).
 
 ---
 
 ## 1. Dataset Card
-
 | Property | Detail |
-| :--- | :--- |
-| **Source** | Kaggle — [`pavansubhasht/ibm-hr-analytics-attrition-dataset`](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) |
-| **Dimensions** | 1,470 rows × 35 columns |
-| **Target** | `Attrition` (`Yes` = 1, `No` = 0; ~16.1% positive class) |
+| :
 
 ---
 
@@ -49,6 +45,11 @@ End-to-end comparison of five classical supervised classifiers on **IBM HR Analy
 - **Disadvantages:** High variance (small data changes alter the tree), axis-aligned staircase boundaries, and severe overfitting without `max_depth`/`min_samples_leaf` limits.
 - **When to use:** Rule extraction, interpretability, or as the building block for ensembles (Random Forest / XGBoost).
 
+### 2.6 Multiclass, Multilabel & SVM Primal/Dual Notes
+- **Multiclass & Multilabel Extensions:** Although attrition is binary, linear/SVM models extend to $C > 2$ classes via **Softmax Regression**, **One-vs-Rest (OvR)**, or **One-vs-One (OvO)**. **Multilabel** tasks allow multiple binary tags per row; **Multioutput** generalizes each label to multiclass values.
+- **SVM Primal vs. Dual Problem:** The primal optimizes weights $w$ directly ($O(p)$ variables). Rewriting it in the **dual** form expresses the solution strictly in terms of dot products $x_i^T x_j$—enabling the **kernel trick** to replace dot products with $K(x_i, x_j)$ without computing high-dimensional coordinates.
+- **Decision Tree (CART) Complexity:** Training takes roughly $O(n m \log n)$ (for $m$ features), while prediction is ultra-fast at $O(\log n)$ depth comparisons.
+
 ---
 
 ## 3. Pipeline Architecture
@@ -66,25 +67,85 @@ flowchart LR
 ## 4. Inputs & Outputs
 
 | Submodel / Classifier | Input Type | Features / Data Used | Output Type | What Is Produced |
-| :--- | :--- | :--- | :--- | :--- |
-| **Logistic Regression** | Standardized numeric + One-Hot categoricals | Age, income, overtime, tenure, satisfaction, department, role | Binary label (`0/1`) + probability | Interpretable linear attrition probability (`class_weight='balanced'`) |
-| **K-Nearest Neighbors (`k=7`)** | Standardized numeric + One-Hot categoricals | Distance-weighted 7 nearest employees in Euclidean space | Binary label (`0/1`) + vote probability | Local neighborhood attrition classification |
-| **Gaussian Naive Bayes** | Standardized numeric + One-Hot categoricals | Per-class Gaussian mean/variance assuming feature independence | Binary label (`0/1`) + posterior | Ultra-fast probabilistic attrition baseline |
-| **SVM (RBF Kernel)** | Standardized numeric + One-Hot categoricals | Nonlinear radial kernel similarity between employee profiles | Binary label (`0/1`) + Platt probability | Maximum-margin nonlinear attrition boundary |
-| **Decision Tree (`max_depth=5`)** | Standardized numeric + One-Hot categoricals | Axis-aligned threshold rules minimizing Gini impurity | Binary label (`0/1`) + leaf ratio | Human-readable `if-else` attrition rules |
-
-**Key Design Choices:**
-- **StandardScaler vs. Unscaled Features:** Mandatory for KNN (Euclidean distance) and SVM (RBF kernel $\|x - x'\|^2$) so `MonthlyIncome` (thousands) does not drown out `JobLevel` (1–5). Trees are scale-invariant but share the unified `ColumnTransformer`.
-- **ROC-AUC & PR-AUC vs. Accuracy:** With ~16.1% attrition, predicting "No" for everyone gives ~83.9% accuracy; PR-AUC and Balanced Accuracy expose minority-class performance.
+| :
 
 ---
 
-## 5. Setup & Execution
+## 5. Complexity & Model Assumptions
 
-Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
+| Classifier | Train Time | Inference Time | Space | Key Assumption | Optimum Guarantee |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **Logistic Regression** | $O(n p t)$ | $O(p)$ | $O(p)$ | Linear log-odds boundary | **Global** (convex) |
+| **KNN (`k=7`)** | $O(1)$ (lazy) | $O(n p)$ | $O(n p)$ | Local smoothness; meaningful $L_2$ metric | Non-parametric |
+| **Gaussian NB** | $O(n p)$ | $O(p C)$ | $O(p C)$ | Conditional feature independence; Gaussian | **Global** (MLE) |
+| **SVM (RBF)** | $O(n^2)$–$O(n^3)$ | $O(n_{\text{sv}} p)$ | $O(n_{\text{sv}} p)$ | Smooth radial similarity in scaled space | **Global** (convex QP) |
+| **Decision Tree** | $O(n p \log n)$ | $O(\text{depth})$ | $O(\text{nodes})$ | Axis-aligned separable regions | **Greedy** (local splits) |
+
 ---
 
-## 6. Key Terms & Concepts
+## 6. Experimental Results & Diagnostic Visualizations
+
+Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `03-Classification/walkthrough.ipynb`):
+
+| Classifier | PR-AUC | ROC-AUC | F1 | Balanced Accuracy |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | 0.5612 | 0.8032 | **0.4511** | **0.7058** |
+| **KNN (k=7)** | 0.2959 | 0.6212 | 0.1754 | 0.5431 |
+| **Gaussian NB** | 0.3193 | 0.7032 | 0.3735 | 0.6516 |
+| **SVM (RBF)** | **0.5678** | **0.8160** | 0.4348 | 0.6454 |
+| **Decision Tree** | 0.3282 | 0.6527 | 0.4425 | 0.6830 |
+
+- **Key Takeaway:** `SVM (RBF)` leads on ranking metrics (`PR-AUC = 0.5678`, `ROC-AUC = 0.8160`), while `Logistic Regression` achieves the strongest thresholded balance (`F1 = 0.4511`, `Balanced Acc = 0.7058`).
+
+### Why Did X Happen?
+- **Why did `KNN (k=7)` perform far worse (`PR-AUC = 0.2959`) than `SVM (RBF)` (`0.5678`)?** One-Hot Encoding expands the 30 HR columns into ~50+ dimensions where sparse binary indicators dilute Euclidean distances (**curse of dimensionality**). `SVM (RBF)` learns weighted support vectors instead of trusting equal-weight distances.
+- **Why did `Gaussian NB` trail linear/kernel models (`PR-AUC = 0.3193`)?** HR features like `Age`, `TotalWorkingYears`, `YearsAtCompany`, and `MonthlyIncome` are strongly correlated—directly violating Naive Bayes' conditional independence assumption.
+- **Why did `SVM (RBF)` win `PR-AUC` (`0.5678`) while `Logistic Regression` won `F1` (`0.4511`)?** At default threshold `0.5`, Platt-scaled SVM probabilities remain slightly conservative (`Balanced Acc = 0.6454`), whereas `class_weight='balanced'` Logistic Regression pushes recall higher (`0.7058`).
+
+### Diagnostic Visualizations
+
+| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Grouped Bar Chart** — OverTime vs. Attrition (`01_eda.png`) | Checks whether working overtime increases attrition risk. | Compare the height of the `Yes` (attrition) bar between `OverTime=Yes` and `No`. | Employees working overtime leave at a noticeably higher rate. |
+| **Boxplot** — Monthly Income (`01_eda.png`) | Compares salary distributions between employees who stayed vs. left. | Lower median line and lower box = lower typical pay for that group; dots = high-salary outliers. | Employees who left had a lower median monthly income. |
+| **ROC Curves** (`02_eval.png`) | Measures how well each classifier separates leavers from stayers across all thresholds. | Curves closer to the top-left corner are better; the dashed diagonal (`AUC = 0.5`) is random guessing. | `SVM (RBF)` (`0.816`) and `Logistic Regression` (`0.803`) separate classes best. |
+| **Confusion Matrix** (`02_eval.png`) | Shows exact correct and incorrect counts for the best model (`SVM (RBF)`). | Top-left & bottom-right = correct; top-right = false alarms; bottom-left = missed leavers. | Highlights how many actual attrition cases were caught vs. missed at `0.5`. |
+
+![EDA Diagnostics](./outputs/01_eda.png)
+![Evaluation Diagnostics](./outputs/02_eval.png)
+
+---
+
+## 7. Hyperparameter Guide, Limitations & Production Notes
+
+| Knob | What Raising It Does | Bias–Variance Effect |
+| :--- | :--- | :--- |
+| **`C` (SVM / LogReg)** | Penalizes training errors more strictly | Lower bias, higher variance |
+| **`gamma` (SVM RBF)** | Shrinks each support vector's influence radius | Tighter local islands (higher variance) |
+| **`n_neighbors` (`k` in KNN)** | Averages over more neighbors | Higher bias, smoother boundary |
+| **`max_depth` (Decision Tree)** | Allows deeper nested rules | Lower bias, higher variance |
+
+- **Business Cost of Errors:** A **False Negative** (missed departure) incurs recruiting/onboarding costs; a **False Positive** triggers unnecessary retention checks.
+- **Limitations & Next Steps:** Only `1,470` rows (small test set ~294 rows), so single-split variance is high. Next steps: nested `StratifiedKFold` CV, `GridSearchCV` over `(C, gamma)`, and precision–recall threshold optimization.
+
+---
+
+## 8. Interview / Viva Q&A
+
+1. **Why is `StandardScaler` mandatory for KNN and SVM but not Decision Trees?**
+   KNN and RBF-SVM compute Euclidean distances where large-range features (`MonthlyIncome`) dominate small-range ones (`JobLevel`). Trees only compare single-feature thresholds.
+2. **What is the SVM dual problem, and why does it matter?**
+   The dual formulation depends only on inner products $x_i^T x_j$, enabling the **kernel trick** to fit nonlinear boundaries without explicitly transforming data into infinite dimensions.
+3. **Why did `KNN` underperform after One-Hot Encoding?**
+   Added sparse binary dimensions cause pairwise distances to concentrate (**curse of dimensionality**), making nearest neighbors less informative.
+4. **How does `Decision Tree` impurity differ between Gini and Entropy?**
+   Both yield very similar splits in practice; Gini ($1 - \sum p_k^2$) avoids logarithms (slightly faster), while Entropy slightly favors more balanced splits.
+5. **What is the difference between Multilabel and Multioutput classification?**
+   Multilabel predicts multiple binary tags per instance; Multioutput allows each output label to have multiple possible values.
+
+---
+
+## 9. Key Terms & Concepts
 
 <table>
   <thead>
@@ -153,33 +214,27 @@ Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run
       <td><strong>Curse of Dimensionality</strong></td>
       <td>High feature counts make Euclidean distances concentrate, degrading KNN without scaling.</td>
     </tr>
+    <tr>
+      <td><strong>Multiclass Extensions</strong></td>
+      <td><strong>OvR / OvO</strong></td>
+      <td>One-vs-Rest trains C binary models; One-vs-One trains C(C−1)/2 pairwise models.</td>
+    </tr>
+    <tr>
+      <td><strong>Multiclass Extensions</strong></td>
+      <td><strong>Multilabel vs. Multioutput</strong></td>
+      <td>Multiple binary tags per row vs. multiple multiclass targets per row.</td>
+    </tr>
+    <tr>
+      <td><strong>SVM Optimization</strong></td>
+      <td><strong>Primal vs. Dual Form</strong></td>
+      <td>Dual expresses SVM via inner products, enabling the kernel trick.</td>
+    </tr>
   </tbody>
 </table>
 
 ---
 
-## 7. Experimental Results
+## 10. Setup & Execution
 
-Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `03-Classification/walkthrough.ipynb`):
+Open [walkthrough.ipynb](./walkthrough.ipynb) in Jupyter or Google Colab and run all cells top-to-bottom.
 
-| Classifier | PR-AUC | ROC-AUC | F1 | Balanced Accuracy |
-| :--- | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | 0.5612 | 0.8032 | **0.4511** | **0.7058** |
-| **KNN (k=7)** | 0.2959 | 0.6212 | 0.1754 | 0.5431 |
-| **Gaussian NB** | 0.3193 | 0.7032 | 0.3735 | 0.6516 |
-| **SVM (RBF)** | **0.5678** | **0.8160** | 0.4348 | 0.6454 |
-| **Decision Tree** | 0.3282 | 0.6527 | 0.4425 | 0.6830 |
-
-- **Key Takeaway:** `SVM (RBF)` leads on ranking metrics (`PR-AUC = 0.5678`, `ROC-AUC = 0.8160`), while `Logistic Regression` achieves the strongest thresholded balance (`F1 = 0.4511`, `Balanced Acc = 0.7058`).
-
-### Diagnostic Visualizations
-
-| Plot / Visual | Why We Used It | How to Interpret It | Key Takeaway |
-| :--- | :--- | :--- | :--- |
-| **Grouped Bar Chart** — OverTime vs. Attrition (`01_eda.png`) | Checks whether working overtime increases attrition risk. | Compare the height of the `Yes` (attrition) bar between `OverTime=Yes` and `No`. | Employees working overtime leave at a noticeably higher rate. |
-| **Boxplot** — Monthly Income (`01_eda.png`) | Compares salary distributions between employees who stayed vs. left. | Lower median line and lower box = lower typical pay for that group; dots = high-salary outliers. | Employees who left had a lower median monthly income. |
-| **ROC Curves** (`02_eval.png`) | Measures how well each classifier separates leavers from stayers across all thresholds. | Curves closer to the top-left corner are better; the dashed diagonal (`AUC = 0.5`) is random guessing. | `SVM (RBF)` (`0.816`) and `Logistic Regression` (`0.803`) separate classes best. |
-| **Confusion Matrix** (`02_eval.png`) | Shows exact correct and incorrect counts for the best model (`SVM (RBF)`). | Top-left & bottom-right = correct; top-right = false alarms; bottom-left = missed leavers. | Highlights how many actual attrition cases were caught vs. missed at `0.5`. |
-
-![EDA Diagnostics](./outputs/01_eda.png)
-![Evaluation Diagnostics](./outputs/02_eval.png)
