@@ -156,6 +156,19 @@ Executed end-to-end on `WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470 × 35`, `
 5. **What is the difference between Multilabel and Multioutput classification?**
    Multilabel predicts multiple binary tags per instance; Multioutput allows each output label to have multiple possible values.
 
+### General Topic Interview Questions
+
+1. **Why does Logistic Regression use Binary Cross-Entropy (Log Loss) instead of MSE?**
+   Combining MSE with a sigmoid activation creates a non-convex loss surface with local minima. Log Loss is strictly convex, guaranteeing a single global optimum.
+2. **Explain the difference between Generative and Discriminative classifiers with examples.**
+   Discriminative models learn $P(y \mid x)$ or decision boundaries directly (Logistic Regression, SVM). Generative models learn the joint distribution $P(x, y) = P(x \mid y)P(y)$ (Naive Bayes, LDA).
+3. **What is the zero-probability problem in Naive Bayes, and how do you fix it?**
+   If a feature value never appeared with a class during training, its likelihood is `0`, wiping out the entire product. Fix it with **Laplace (add-1) smoothing**.
+4. **Why is KNN called a lazy learner, and what happens when `K` is too small vs. too large?**
+   It stores data and does no training (`O(1)`), shifting all cost to prediction time. Small `K` (e.g., `K=1`) overfits (high variance); large `K` oversmooths (high bias).
+5. **What is Hinge Loss and how does it compare to Log Loss?**
+   SVMs minimize Hinge Loss ($\max(0, 1 - y f(x))$), which gives **exact zero penalty** once a point is beyond the margin. Log Loss keeps gently penalizing correctly classified points to improve probability calibration.
+
 ---
 
 ## 9. Key Terms & Concepts

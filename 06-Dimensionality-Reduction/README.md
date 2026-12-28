@@ -136,6 +136,19 @@ Executed end-to-end on UCI HAR (`train.csv` `7,352 × 563`, `test.csv` `2,947 ×
 4. **Why is a subject-disjoint split critical for UCI HAR?**
    Random row splits put the same person's walking gait in both train and test, letting the model memorize identity instead of activity.
 
+### General Topic Interview Questions
+
+1. **Why must data be centered and standardized before PCA?**
+   Without centering/scaling, whichever feature has the largest raw numeric variance dominates PC1 regardless of its true information content.
+2. **What is the core difference between PCA and LDA?**
+   PCA is **unsupervised** (maximizes total variance). LDA is **supervised** (maximizes between-class separation while minimizing within-class variance using labels).
+3. **How do you choose the number of principal components?**
+   Plot cumulative **explained variance ratio** (scree plot) and keep enough PCs to retain ~90–99% variance (or validate downstream CV accuracy).
+4. **What are the main limitations of t-SNE?**
+   Computationally heavy ($O(n^2)$ / $O(n \log n)$), non-deterministic, cannot transform new out-of-sample points, sensitive to `perplexity`, and distorts global inter-cluster distances.
+5. **How would you cluster 1M rows with 500 features?**
+   Standardize $\rightarrow$ compress with **PCA / Incremental PCA** to ~95% variance $\rightarrow$ run **MiniBatch K-Means** or **GMM**.
+
 ---
 
 ## 9. Key Terms & Concepts

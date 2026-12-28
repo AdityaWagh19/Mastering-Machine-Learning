@@ -131,6 +131,17 @@ Executed end-to-end on `train_FD001.txt` (trained strictly on healthy cycles `RU
 4. **Why drop zero-variance sensors before scaling?**
    Constant sensors carry zero predictive signal and cause degenerate scaling (`std = 0`).
 
+### General Topic Interview Questions
+
+1. **What are the three main types of anomalies in time-series/sensor data?**
+   **Point anomalies** (single extreme spike), **Contextual anomalies** (normal value at the wrong time/state, e.g., high power at 3 AM), and **Collective anomalies** (a sequence that is abnormal together).
+2. **How can forecasting models (ARIMA / Prophet) be used for anomaly detection?**
+   Fit the forecaster on normal history, compute prediction intervals, and flag actual observations whose residuals fall outside the upper/lower bounds.
+3. **Why are Isolation Forests fast compared to distance-based detectors?**
+   They subsample data and build random split trees without computing an $O(n^2)$ pairwise distance matrix.
+4. **What happens if you set `contamination` too high or too low?**
+   Too high generates excessive false alarms (low precision); too low misses real early failures (low recall).
+
 ---
 
 ## 9. Key Terms & Concepts

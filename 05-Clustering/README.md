@@ -149,6 +149,19 @@ Executed end-to-end on `dataset.csv` (`12,000` deduplicated tracks, `05-Clusteri
 5. **Why must features be standardized before clustering?**
    Otherwise `tempo` (~60–200) dominates Euclidean distance over `[0, 1]` features like `danceability` and `valence`.
 
+### General Topic Interview Questions
+
+1. **What is `K-Means++` and how does it improve standard K-Means?**
+   Standard K-Means initializes centroids randomly (risking poor local minima). K-Means++ spreads initial centroids out by picking each new centroid with probability proportional to squared distance from the nearest existing centroid.
+2. **When does DBSCAN fail?**
+   When clusters have **widely varying densities** (one global `eps`/`min_samples` cannot fit both dense and sparse groups) or in very high dimensions where distances lose contrast.
+3. **Explain the difference between K-Means and GMM.**
+   K-Means performs **hard** clustering using Euclidean distance (spherical clusters). GMM performs **soft/probabilistic** clustering using covariance matrices (supports elliptical overlapping clusters).
+4. **Explain the E-step and M-step of EM in GMM.**
+   **E-step:** compute posterior probabilities (responsibilities) that each point belongs to each Gaussian. **M-step:** update weights, means, and covariances to maximize expected log-likelihood.
+5. **How do you evaluate clustering without ground-truth labels?**
+   Use internal metrics: **Elbow / Inertia (WCSS)**, **Silhouette Score** (`-1` to `+1`, higher better), **Davies–Bouldin** (lower better), and **Calinski–Harabasz** (higher better).
+
 ---
 
 ## 9. Key Terms & Concepts

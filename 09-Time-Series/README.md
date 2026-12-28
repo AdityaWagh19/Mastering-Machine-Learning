@@ -132,6 +132,17 @@ Executed end-to-end on `PJME_hourly.csv` (resampled daily from `2014-01-01`, 90-
 4. **How would you improve this forecast in production?**
    Add weather/temperature as an exogenous feature, add US holiday calendars, and evaluate using rolling `TimeSeriesSplit`.
 
+### General Topic Interview Questions
+
+1. **What does stationarity mean, and why does ARIMA require it?**
+   Constant mean, variance, and lag-dependent autocovariance over time. ARIMA relies on stable statistical properties to extrapolate past lags into the future.
+2. **How do ACF and PACF plots guide ARIMA$(p, d, q)$?**
+   On a stationary series, **PACF** sharp cutoff suggests the AR order ($p$), while **ACF** sharp cutoff suggests the MA order ($q$).
+3. **When would you choose Prophet over SARIMA (and vice versa)?**
+   Choose **Prophet** for business series with multiple seasonalities, missing timestamps, holidays, and trend changepoints. Choose **SARIMA** for short, clean series with strong internal autocorrelation and one clear period.
+4. **How do you test for stationarity statistically?**
+   Use the **Augmented Dickey–Fuller (ADF)** test ($H_0$: non-stationary / unit root) or **KPSS** ($H_0$: stationary) alongside rolling mean/std plots.
+
 ---
 
 ## 9. Key Terms & Concepts

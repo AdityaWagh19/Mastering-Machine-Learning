@@ -123,6 +123,17 @@ Executed end-to-end on `anime.csv` + `rating.csv` (`300k` sampled explicit ratin
 4. **Why is `svds` less accurate than `ALS / FunkSVD` on sparse matrices?**
    `svds` treats missing entries as zero after centering; ALS/FunkSVD optimizes reconstruction error strictly over observed ratings $\Omega$.
 
+### General Topic Interview Questions
+
+1. **What are the three main types of recommender systems?**
+   **Content-Based** (item metadata similarity), **Collaborative Filtering** (user–item interaction patterns: memory-based or matrix factorization), and **Hybrid** (combines both to fix cold-start).
+2. **How do you handle the Cold-Start problem for new users vs. new items?**
+   *New users:* trending/popular items or onboarding preference quiz. *New items:* content-based metadata (TF-IDF/embeddings) or exploration (multi-armed bandits).
+3. **Explain the difference between Offline and Online recommender metrics.**
+   *Offline:* `RMSE`/`MAE` (rating prediction), `Precision@K`, `Recall@K`, `MAP@K`, `NDCG@K` (ranking). *Online:* CTR, conversion rate, retention, and diversity/serendipity.
+4. **Why is Implicit Feedback harder to model than Explicit Feedback?**
+   Missing values in clicks/views are ambiguous (didn't see it vs. disliked it), requiring negative sampling or confidence-weighted objectives (e.g., BPR / implicit ALS).
+
 ---
 
 ## 9. Key Terms & Concepts

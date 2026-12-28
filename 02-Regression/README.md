@@ -164,6 +164,19 @@ Executed end-to-end on `AB_NYC_2019.csv` (`48,895 × 16` raw rows, `02-Regressio
 5. **When is SGD preferred over the Normal Equation?**
    When $p$ (feature count) or $n$ is too large to invert $X^T X$ in memory ($O(p^3)$), or when training online.
 
+### General Topic Interview Questions
+
+1. **Can Ridge, Lasso, or Elastic Net fix an *underfitting* model?**
+   No. Underfitting means high bias (too simple); regularization adds penalty and *increases* bias, making it worse. Fix underfitting by reducing $\alpha$, adding features/polynomials, or using a more expressive model.
+2. **What happens as the regularization parameter $\lambda$ ($\alpha$) goes to $0$ vs. $\infty$?**
+   At $\lambda = 0$, it reduces to plain OLS. As $\lambda \to \infty$, all coefficients shrink toward `0` and the model simply predicts the target mean (severe underfitting).
+3. **Explain Ridge vs. Lasso geometrically.**
+   Ridge uses a smooth circular/hyperspherical $L_2$ constraint, so MSE contours rarely hit an axis. Lasso uses a diamond-shaped $L_1$ constraint with sharp corners on the axes, driving coefficients to **exact zero**.
+4. **How do you choose the optimal $\lambda$ ($\alpha$) in practice?**
+   Use $k$-fold cross-validation over a log-spaced grid (automated by `RidgeCV`, `LassoCV`, `ElasticNetCV`) and pick the value with lowest validation error.
+5. **Why shouldn't you use raw Linear Regression for binary classification?**
+   It can output values outside `[0, 1]`, is heavily pulled by extreme outliers, and violates constant-variance (homoscedasticity) assumptions.
+
 ---
 
 ## 9. Key Terms & Concepts

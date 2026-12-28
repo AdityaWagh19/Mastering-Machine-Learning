@@ -156,6 +156,19 @@ Executed end-to-end on `hotel_bookings.csv` (`119,390 × 32` raw rows, `01-Data-
 5. **When would you prefer `Class Weighting` over `SMOTE`?**
    On large datasets or linear models where synthetic interpolation adds compute and noise with little ranking gain.
 
+### General Topic Interview Questions
+
+1. **What is the difference between Normalization (Min-Max) and Standardization (Z-score), and which models need scaling?**
+   Min-Max scales features to `[0, 1]` (sensitive to outliers; common in neural nets/images). Standardization centers at mean `0`, std `1` (preferred for linear models, SVMs, KNN, K-Means, PCA). Tree-based models do **not** require scaling.
+2. **Label Encoding vs. One-Hot Encoding vs. Target Encoding—when do you use each?**
+   One-Hot avoids false ordering for nominal categories (but expands dimensionality). Label/Ordinal fits ordered categories or tree splits. Target Encoding handles high cardinality well but must be computed out-of-fold to prevent overfitting/leakage.
+3. **What is a major pitfall of `SMOTE` beyond data leakage?**
+   In overlapping classes or high dimensions, linear interpolation can generate noisy synthetic points inside the majority class region, hurting precision.
+4. **How do you handle outliers differently for linear vs. tree models?**
+   Linear, distance-based, and neural models are heavily skewed by outliers—use IQR/Z-score clipping, `log1p`, or `RobustScaler`. Tree ensembles split on rank thresholds and are largely robust to outliers.
+5. **What is temporal leakage and how do you prevent it?**
+   Training on future rows to predict past rows via random splits. Prevent it with chronological splits or `TimeSeriesSplit`.
+
 ---
 
 ## 9. Key Terms & Concepts

@@ -147,6 +147,19 @@ Executed end-to-end on `accepted_2007_to_2018Q4.csv.gz` (80,000-loan stratified 
 5. **What is the difference between Hard and Soft Voting?**
    Hard voting takes the majority class label; soft voting averages class probabilities across base learners.
 
+### General Topic Interview Questions
+
+1. **What is the fundamental difference between Bagging and Boosting?**
+   Bagging trains deep trees **in parallel** on bootstrap samples to reduce **variance**. Boosting trains shallow trees **sequentially**, each fixing prior errors, to reduce **bias**.
+2. **Can a Random Forest extrapolate beyond its training target range?**
+   No. Trees predict averages (or majority votes) of training leaf values, so they cannot output values higher than the max or lower than the min seen during training.
+3. **How does XGBoost handle missing values automatically?**
+   During split finding, it learns a **default direction** (left or right) for missing values at every node to maximize gain (*sparsity-aware split finding*).
+4. **If your XGBoost model is overfitting, which hyperparameters do you tune first?**
+   Lower `max_depth`, increase `min_child_weight` / `gamma` / `reg_alpha` / `reg_lambda`, lower `subsample` and `colsample_bytree`, reduce `learning_rate` with more trees, and use **early stopping**.
+5. **When would you pick Random Forest over XGBoost?**
+   When you want a fast, low-tuning baseline resilient to noisy labels that rarely overfits severely just by adding more trees.
+
 ---
 
 ## 9. Key Terms & Concepts

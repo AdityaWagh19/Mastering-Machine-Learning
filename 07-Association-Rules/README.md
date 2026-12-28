@@ -125,6 +125,17 @@ Executed end-to-end on `online_retail_II.csv` (`30,739` UK invoices × `200` top
 3. **Why did we remove `POST`, `DOT`, `M`, and `C`-prefixed invoices?**
    Those are postage/manual fee lines and cancelled orders—leaving them creates useless rules like `{product} -> {POST}`.
 
+### General Topic Interview Questions
+
+1. **Define Support, Confidence, and Lift.**
+   **Support** = $P(A \cup B)$ (frequency); **Confidence** = $P(B \mid A)$ (conditional likelihood); **Lift** = $\frac{P(A \cup B)}{P(A)P(B)}$ (`>1` positive, `=1` independent, `<1` negative/substitute).
+2. **What is the Apriori property (downward closure)?**
+   All non-empty subsets of a frequent itemset must be frequent—so any superset of an infrequent itemset can be pruned immediately.
+3. **What are Apriori's main limitations, and how does FP-Growth solve them?**
+   Apriori scans the database repeatedly and generates huge candidate sets. **FP-Growth** compresses transactions into a prefix tree (FP-Tree) in two passes and mines patterns without candidate generation.
+4. **What does `Lift < 1` tell you in retail data?**
+   The items co-occur *less* often than expected by chance—often indicating substitute products (e.g., two competing brands of tea).
+
 ---
 
 ## 9. Key Terms & Concepts
